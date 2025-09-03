@@ -1,0 +1,42 @@
+.change .mat-select-value,
+.change .mat-select-arrow,
+.change .mat-icon
+{
+    color: #9b2c2c!important;
+}
+
+.font .mat-select-min-line
+{
+    font-family: 'Handlee'
+}
+
+.custom_padding .mat-mdc-form-field-infix{
+    padding: 0 !important;
+    padding-bottom: 0.6em !important;
+    border-top: 0 !important;
+}
+
+.custom_padding {
+    .mat-mdc-text-field-wrapper{
+        padding: 0 !important;
+        .mat-mdc-form-field-flex{
+            place-items: center !important;
+        }
+    }
+}
+
+
+.custom_padding .mat-mdc-form-field-wrapper .mat-mdc-form-field-flex .mat-mdc-form-field-infix{
+    padding-bottom: 0px !important;
+}
+.custom_padding .mat-mdc-form-field-wrapper .mat-mdc-form-field-subscript-wrapper{
+    margin-top: 1.666667em !important;
+}
+
+.custom_padding .mat-mdc-form-field-subscript-wrapper{
+    display: none !important;
+    border: none !important;
+}
+// .label{
+//     margin-bottom: 5px;
+// }

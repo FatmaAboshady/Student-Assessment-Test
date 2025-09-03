@@ -1,0 +1,11 @@
+<div class="grid grid-cols-2 items-center h-[60vh] m-auto
+            w-[370px] lg:w-[400px]">
+  <div *ngFor="let i of [1,2,3,4]">
+    <div class="pointer mx-auto w-[140px] h-[140px] lg:w-[150px] lg:h-[150px]
+                border-2 rounded-[2rem] border-solid px-4 pt-1.5
+                md:pt-[0.275rem] md:px-0 lg:pt-[0.675rem]"
+         [ngClass]="[color ? colors[color].border : 'border-gray-500']"
+    ></div>
+  </div>
+
+</div>

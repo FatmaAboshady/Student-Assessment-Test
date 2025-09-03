@@ -1,0 +1,65 @@
+.mat-horizontal-stepper-header-container {
+  display: none !important;
+}
+
+@font-face {
+    font-family: 'Handlee';
+    src: url('/assets/fonts/handlee-regular.ttf');
+  }
+
+.assessment {
+    * {
+        font-family: Montserrat;
+    }
+
+    .student-info {
+        .mat-horizontal-stepper-wrapper {
+            height: 100% !important;
+            justify-content: center !important;
+            position: relative !important;
+        }
+
+        .mat-horizontal-content-container{
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        // .mat-horizontal-stepper-content{
+        //     height: 100%;
+        // }
+
+        .step0 {
+            .mat-mdc-form-field-flex {
+                border: none;
+            }
+        }
+    }
+
+    .scrollbar-hidden {
+        overflow-y: scroll;
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .custom-select {
+        mat-mdc-form-field-flex {
+            border: none !important;
+        }
+    }
+}
+
+.no-shadow.mat-mdc-form-field.mat-form-field-appearance-fill .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex{
+    box-shadow: none !important;
+    padding-left: 0.1rem !important;
+    padding-right: 0.1rem !important;
+}
+
+.no-shadow.mat-mdc-form-field.mat-form-field-appearance-fill .mat-mdc-text-field-wrapper {
+    border: none !important;
+    box-shadow: none !important;
+}

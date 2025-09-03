@@ -1,0 +1,236 @@
+<form
+    [formGroup]="clientForm"
+    class="client-profile max-w-[370px] mx-auto h-[500px] md:h-full overflow-y-scroll scrollbar-hidden md:max-w-[800px]"
+>
+    <div class="flex flex-col justify-start items-stretch">
+        <div class="md:flex md:flex-row md:justify-between mb-4">
+            <div class="text-left flex flex-col md:min-w-[385px]">
+                <label class="text-md text-slate-500 mb-2.5">First Name</label>
+                <input
+                    formControlName="firstName"
+                    autocomplete="off"
+                    class="text-[32px] w-3/5 font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl md:w-[85%]"
+                    placeholder="First Name"
+                    (change)="emitClient()" required
+                />
+                <mat-error *ngIf="clientForm?.get('firstName')?.errors">
+                    Invalid first name!
+                </mat-error>
+            </div>
+            <div class="text-left w-3/5 md:flex md:flex-col mb-1">
+                <label class="text-md text-slate-500 mb-2.5">Last Name</label>
+                <input
+                    formControlName="lastName"
+                    autocomplete="off" required
+                    class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl"
+                    placeholder="Last Name"
+                    (change)="emitClient()"
+                />
+                <mat-error *ngIf="clientForm?.get('lastName')?.errors">
+                    Invalid last name!
+                </mat-error>
+            </div>
+        </div>
+
+        <div class="flex flex-col flex-start change mb-5">
+            <label class="text-slate-500 text-left text-md mb-2.5">Phone Number</label>
+            <div class="flex flex-auto md:w-full md:pb-1 f32 custom_padding" appearance="outline" [ngClass]="{'h-full': clientForm?.get('phone1')?.errors}">
+
+                <span [matMenuTriggerFor]="phone1CountryMenu" (click)="phone1Country.open()" class="flex items-center cursor-pointer w-40">
+                    <span mat-icon-button [class]="'mr-1 flag '+ phone1Country?.value?.toLowerCase()"></span>
+                    <span class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl">
+                        {{codeOfCountry(phone1Country?.value)?.countryCode}} &nbsp;
+                    </span>
+                    <mat-icon class="text-slate-500" svgIcon="arrow_drop_down"></mat-icon>
+                </span>
+
+                <input formControlName="phone1" type="phone" placeholder="Ex: +20 1234567891" class="text-4xl font-['Handlee'] text-red-800" (change)="emitClient()">
+
+                <mat-menu #phone1CountryMenu="matMenu" (click)="$event.stopPropagation()" class="flex flex-row flex-wrap justify-start items-center content-center w-0 opacity-0 flex-auto -mt-8" >
+                    <mat-select formControlName="_phone1Country" #phone1Country (openedChange)="resetCountrySearch()" class="w-140" (selectionChange)="emitClient()">
+                        <input #countrySearchInput class="mat-select-search-input dark:bg-gray-300 dark:text-gray-700"
+                        (keyup)="searchForCountry($event)" autocomplete="off" placeholder="Search...">
+
+                        <button #clearButton mat-icon-button *ngIf="countrySearchInput.value"
+                            (click)="resetCountrySearch(); countrySearchInput.value = ''" class="mat-select-search-clear top-2.5 mr-2">
+                            <mat-icon class="text-slate-500" svgIcon="close"></mat-icon>
+                        </button>
+
+                        <mat-option class="f32" *ngFor="let country of countriesCodes" [value]="country.code">
+                            <span class="flex items-center">
+                                <span [class]="'mr-3 flag '+ country.code.toLowerCase()"></span>
+                                <span class="font-['Handlee'] text-red-800 md:text-xl"> {{country.name}} </span>
+                                <span class="font-['Handlee'] ml-2 text-gray-400 md:text-2xl"> {{country.countryCode}} </span>
+                            </span>
+                        </mat-option>
+                    </mat-select>
+                </mat-menu>
+            </div>
+            <div class="text-start">
+                <!-- <mat-icon matSuffix class="text-secondary">phone</mat-icon> -->
+                <mat-error *ngIf="clientForm?.get('phone1')?.errors?.['required']">Phone1 is required!</mat-error>
+                <mat-error *ngIf="clientForm?.get('phone1')?.errors?.['pattern']">
+                    Invalid phone number!
+                </mat-error>
+                <mat-error *ngIf="clientForm?.get('phone1')?.errors?.['minlength']">
+                    The phone number must be at least {{ clientForm.get('phone1').errors.minlength.requiredLength }} digits long
+                </mat-error>
+                <mat-error *ngIf="clientForm?.get('phone1')?.errors?.['maxlength']">
+                    The phone number must be at most {{ clientForm.get('phone1').errors.maxlength.requiredLength }} digits long
+                </mat-error>
+            </div>
+        </div>
+
+        <div class="text-left flex flex-col justify-start mb-5">
+            <label class="text-base text-slate-500 mb-2.5">Email</label>
+            
+            <div class="flex flex-auto items-center w-[320px] md:w-[800px] md:pb-1 f32 custom_padding">
+                <span  class="mt-1 cursor-pointer w-10" [matMenuTriggerFor]="emailQuickMenu">
+                    <span><mat-icon class="-mt-2 text-orange-800" svgIcon="edit"></mat-icon></span>
+                </span>
+
+                <input matInput readonly
+                formControlName="email"
+                autocomplete="off"
+                class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-5xl flex flex-auto"
+                placeholder="ahmed751955@gmail.com"
+                (change)="emitClient()"
+                />
+
+            <mat-menu #emailQuickMenu="matMenu" class="flex flex-row flex-wrap justify-start items-center content-center flex-auto" >
+                <div (click)="$event.stopPropagation()">
+                    <div class="px-1" mat-menu-item *ngFor="let e of currentEmails">
+                        <div class="flex flex-auto">
+                            <input class="form-control ml-3" disabled  type="email" [value]="e">
+                            <mat-icon svgIcon="mat_solid:cancel" (click)="removeEmail(e)"></mat-icon>
+                        </div>
+                     </div>
+                     <div class="px-1 flex-auto">
+                        <input class="form-control ml-3" [formControl]="newEmailFormControl" mat-input type="email" placeholder="Add email...">
+                        <mat-icon class="cursor-pointer" svgIcon="mat_solid:add" (click)="addEmail()"></mat-icon>
+                        <mat-error class="ml-3" *ngIf="newEmailFormControl.touched && newEmailFormControl.invalid">Invalid email!</mat-error>
+                     </div>
+                </div>
+            </mat-menu>
+        </div>
+        </div>
+
+        <div class="text-left flex flex-col justify-start mb-5">
+            <label class="text-slate-500 mb-2.5"> Time Zone (Country) </label>
+            <!-- <br> -->
+            <div class="flex flex-row justify-start">
+                <mat-select
+                    class="w-[320px] md:w-[780px] text-[32px] md:text-4xl text-red-800 font-['Handlee'] font mt-2"
+                    formControlName="country"
+                    [multiple]="false"
+                    (openedChange)="timezone2SearchInput.focus()"
+                    required
+                    (selectionChange)="emitClient()"
+                >
+                    <input #timezone2SearchInput
+                        class="mat-select-search-input dark:bg-gray-300 dark:text-gray-700 text-md md:text-xl font-['Handlee']"
+                        (keyup)="searchForTimezone2($event)" autocomplete="off" placeholder="Search..." />
+                        <button *ngIf="timezone2SearchInput.value" (click)="resetTimezone2Search()" mat-icon-button
+                            class="mat-select-search-clear top-2.5 mr-2">
+                            <mat-icon class="">close</mat-icon>
+                        </button>
+                        <mat-option class="text-md md:text-xl font-['Handlee']" *ngFor="let c of countries2" [value]="c.id">{{ c.timezone + " ("
+                                + c.name + ")" }}</mat-option>
+                        </mat-select>
+                <mat-icon class="text-red-800 mt-1 ml-1" svgIcon="place"></mat-icon>
+            </div>
+        </div>
+
+        <div class="text-left flex flex-col justify-start mb-5">
+            <label class="text-base text-slate-500 mb-2.5">Address</label>
+            <input
+                    formControlName="address"
+                    autocomplete="off"
+                    class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl w-full"
+                    placeholder="70 kenley avenue London United Kingdom"
+                    (change)="emitClient()"
+                />
+        </div>
+
+        <!-- <div class="md:flex md:flex-row">
+            <div class="text-left flex flex-col justify-start md:min-w-[285px]">
+                <label class="text-md text-slate-500">City</label>
+                <input
+                    formControlName="city"
+                    autocomplete="off"
+                    class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl"
+                    placeholder="London"
+                    (change)="emitClient()"
+                />
+            </div>
+            <div class="text-left flex flex-col justify-start md:min-w-[385px]">
+                <label class="text-md text-slate-500">Address</label>
+                <input
+                    formControlName="address"
+                    autocomplete="off"
+                    class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl"
+                    placeholder="70 kenley avenue London United Kingdom"
+                    (change)="emitClient()"
+                />
+            </div>
+        </div> -->
+
+        <div class="md:flex md:flex-row justify-start">
+
+            <div class="text-left flex flex-col justify-start">
+                <label class="text-md text-slate-500 mb-2.5">City</label>
+                <input
+                    formControlName="city"
+                    autocomplete="off"
+                    class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl"
+                    placeholder="London"
+                    (change)="emitClient()"
+                />
+            </div>
+
+            <div class="text-left flex flex-col justify-start">
+                <label class="text-md text-slate-500 mb-2.5">ZIP Code</label>
+                <input
+                formControlName="zipCode"
+                autocomplete="off"
+                class="text-[32px] font-['Handlee'] text-red-800 placeholder:text-orange-200 md:text-4xl"
+                placeholder="nw95wp"
+                (change)="emitClient()"
+                />
+            </div>
+
+            <div class="mt-2 text-left flex flex-row justify-start place-items-stretch">
+                <button type="button"
+                [disabled]=" isLoading ||
+                !clientForm.get('country').valid ||
+                !clientForm.get('city').valid ||
+                !clientForm.get('zipCode').valid ||
+                !clientForm.get('address').valid"
+
+                [ngClass]="{'opacity-50' :
+                    !clientForm.get('country').valid ||
+                    !clientForm.get('city').valid ||
+                    !clientForm.get('zipCode').valid ||
+                    !clientForm.get('address').valid }"
+                    (click)="validateAddress()"
+                    class="bg-orange-800 text-white rounded-[14px] p-2 mt-3 w-44">
+                        Validate address
+                    <mat-icon
+                        class="text-white pb-2" matTooltip="Validate address"
+                        [ngClass]="{'fill-green-500' : validated}"
+                        svgIcon="spellcheck">
+                    </mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+    <button
+        *ngIf="false"
+        at-button
+        matStepperNext
+        type="button"
+        class="bg-orange-800 w-[296px] h-[50px] text-white rounded-[14px] text-2xl tracking-[5px] font-bold mt-3.5 md:mt-0 opacity-40"
+        >
+        CONFIRM & SIGN
+    </button>
+</form>

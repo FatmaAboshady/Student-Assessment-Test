@@ -1,0 +1,28 @@
+<!-- <h2 class="text-slate-500 text-base font-semibold md:text-xl">Choose Color</h2>
+     <div class="mt-5 grid grid-cols-6 gap-x-2 md:grid-cols-3 justify-items-center md:gap-x-5 md:gap-y-4  md:grid-flow-row">
+     <div *ngFor="let color of colors | keyvalue" class="md:m-auto"
+     [ngClass]="{'border-4 -m-1 rounded-full border-solid border-slate-200 md:-m-2 md:border-8': selected == color.key }">
+     <div (click)="setSelectedColor(color.key)"
+     class="flex w-9 h-9 border-solid rounded-full
+     p-1.5 md:m-auto md:w-10 md:h-10 pointer {{color.value.background}} {{color.value.border}}"
+     [ngClass]="{'border-4': selected === color.key }"></div>
+     </div>
+     </div>
+-->
+<h2 class="text-slate-500 text-base font-semibold md:text-xl mb-2.5">Choose Color</h2>
+<div
+    class=" grid grid-cols-6 gap-x-2 md:grid-cols-3 justify-items-center md:gap-x-5 md:gap-y-4 md:grid-flow-row"
+>
+    <div
+        *ngFor="let color of colors | keyvalue"
+        (click)="setSelectedColor(color.key)"
+        class="pointer rounded-full  w-6 h-6 md:w-10 md:h-10 {{
+            color.value.background + ' ' + color.value.border
+        }}"
+        [ngClass]="[
+            selected === color.key
+                ? 'border-4 shadow-[0px_0px_0px_6px] shadow-slate-200 '
+                : 'hover:shadow-[0px_0px_0px_4px] hover:shadow-slate-200 border-2'
+        ]"
+    ></div>
+</div>

@@ -1,0 +1,54 @@
+<!--
+     th following compnenent create a circular sticker as in avatar
+     list and gender
+
+     if the stickerKey = text displays text
+     if the stickerKey = image displays image
+     if the stickerKey = color displayes color
+
+-->
+<!-- <div
+     class="{{custom_classes}}"
+     [ngClass]="{
+     'border-4 -m-1 rounded-full border-solid
+     border-slate-200 md:-m-2 md:-mr-2 md:border-8': selected
+     }">
+     <div class="flex justify-center items-center border-solid
+     rounded-full p-1.5 md:w-10 md:h-10 pointer"
+     [ngClass]="[
+     selected ? 'border-2' : 'border',
+     stickerType === 'color'
+     ? colors[stickerValue].background
+     : '',
+     stickerType === 'color'
+     ? colors[stickerValue].border
+     : 'border-slate-400',
+     stickerType === 'color'? 'w-6 h-6': 'w-8 h-8'
+     ]">
+     <p *ngIf="stickerType === 'text'">{{ stickerValue }}</p>
+     <img *ngIf="stickerType === 'image'" src="{{ stickerValue }}"
+     alt="avatar" />
+     </div>
+     </div> -->
+
+<div
+    class="flex justify-center items-center pointer rounded-full border-2  {{
+        customSize
+    }}"
+    [ngClass]="[
+        stickerType === 'image' ? 'p-1.5' : '',
+        selected
+            ? 'border-4 shadow-[0px_0px_0px_6px] shadow-slate-200'
+            : 'border-slate-200 hover:shadow-[0px_0px_0px_4px] hover:shadow-slate-200',
+        stickerType === 'color' && selected ? colors[stickerValue].border : '',
+        stickerType !== 'color' && selected ? 'border-slate-400' : ''
+    ]"
+>
+    <p *ngIf="stickerType === 'text'">{{ stickerValue }}</p>
+    <img
+        *ngIf="stickerType === 'image'"
+        src="{{ stickerValue }}"
+        alt="avatar"
+    />
+</div>
+<div></div>

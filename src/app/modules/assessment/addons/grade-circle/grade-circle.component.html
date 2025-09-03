@@ -1,0 +1,11 @@
+<div
+    class="flex justify-center items-center pointer
+    rounded-full border-2 {{sizeClasses}}"
+    [ngClass]="{
+    'text-[#238D3B]': state === 'current' || state === 'future',
+    'shadow-[0px_0px_0px_6px_#8AC99E] lg:shadow-[0px_0px_0px_12px_#8AC99E]': state == 'current',
+    'text-white bg-[#238D3B] ': state === 'finished',
+    'border-[#238D3B]': state === 'future' || state === 'current',
+    'text-gray-500 border-gray-500': state === 'solid'
+    }">
+  <p class="md:text-xl lg:text-2xl font-semibold">{{value}}</p>

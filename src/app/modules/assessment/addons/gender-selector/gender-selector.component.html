@@ -1,0 +1,24 @@
+<div class="grid grid-cols-2 items-center gap-x-2">
+  <div
+      class="flex justify-center items-center pointer rounded-full
+      border-2 p-1.5 w-9 h-9 md:w-10 md:h-10 {{gender === 'Female' ? colors[color]?.border : 'shadow-gray-300'}}"
+      [ngClass]="[
+      gender === 'Female'
+      ? 'border-4 shadow-[0px_0px_0px_6px] shadow-slate-200 '
+      : 'border-slate-200 hover:shadow-[0px_0px_0px_4px] hover:shadow-slate-200'
+      ]"
+      (click)="setSelectedGender('Female')">
+    <p>F</p>
+  </div>
+  <div
+      class="flex justify-center items-center pointer rounded-full
+      border-2 p-1.5 w-9 h-9 md:w-10 md:h-10 {{gender === 'Male' ? colors[color]?.border : 'shadow-gray-300'}}"
+      [ngClass]="[
+      gender === 'Male'
+      ? 'border-4 shadow-[0px_0px_0px_6px] shadow-slate-200 '
+      : 'border-slate-200 hover:shadow-[0px_0px_0px_4px] hover:shadow-slate-200'
+      ]"
+      (click)="setSelectedGender('Male')">
+    <p>M</p>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<div class="flex flex-row flex-wrap justify-center items-center
+    text-center w-[500px] md:w-auto mx-auto">
+    <div *ngFor="let day of ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']"
+        class="flex flex-col items-center justify-center mr-3 mb-3">
+        <div *ngIf="selectedDays.hasOwnProperty(day); else elseBlock">
+            <div class ="font-bold border-2 border-gray-300 text-xl w-[112px] rounded-[12px]
+                pb-2.5 pt-px">
+                <div class="flex justify-between">
+                    <mat-icon class="scale-[0.8] rounded-full p-0.5 cursor-pointer hover:text-white hover:bg-zinc-400" svgIcon="heroicons_outline:arrow-path" (click)="refreshDay(day)"></mat-icon>
+                    <div class="mt-2.5">{{day}}</div>
+                    <mat-icon class="scale-[0.8] rounded-full p-0.5 cursor-pointer hover:text-white hover:bg-zinc-400" svgIcon="heroicons_outline:trash" (click)="deleteDay(day)"></mat-icon>
+                </div>
+                <div class="scrollbar-hidden h-[133px] md:h-[283px] time-box">
+                    <div *ngFor="let t of ['12am', '1am', '2am', '3am', '4am', '5am', '6am', '7am', '8am', '9am', '10am', '11am', '12pm','1pm', '2pm', '3pm', '4pm', '5pm', '6pm', '7pm', '8pm', '9pm', '10pm', '11pm']"
+                    class="flex flex-col">
+                        <div class="flex flex-row justify-center items-center">
+                            <div class="mr-0.5 text-[10px] text-bold lg:text-sm">{{t}}</div>
+                            <hr class="border-[1px] border-solid border-gray-300 w-14 m-0" />
+                        </div>
+                        <mat-icon *ngIf="!selectedDays[day]?.includes(t)"  class="cursor-pointer	text-white bg-zinc-300 w-[109px] scale-[0.5] rounded-md ml-3 mt-[-13px] mb-[-11px] opacity-0 hover:opacity-100"
+                            (click)="handleTimes(t, day)"
+                            svgIcon="heroicons_outline:plus"></mat-icon>
+                        <mat-icon *ngIf="selectedDays[day]?.includes(t)" class="cursor-pointer	 text-white {{colors[color].background}} w-[109px] scale-[0.5] rounded-md ml-3 mt-[-13px] mb-[-11px] opacity-100 hover:opacity-60"
+                            (click)="handleTimes(t, day)"
+                            svgIcon="heroicons_outline:minus"></mat-icon>
+                    </div>
+                </div>
+            </div>
+            <button mat-button class="hidden md:block text-white {{colors[color].background}}
+                text-sm mt-2.5 rounded-lg py-1.5 px-1 font-bold ml-1" (click)="applyToAllDays(day)">
+                Apply to all days
+            </button>
+        </div>
+        <ng-template #elseBlock>
+            <div class="min-w-[112px] min-h-[133px] flex items-start justify-center pt-5">
+                <mat-icon (click)="addDay(day)" class="scale-[2.2]"
+                    svgIcon="heroicons_solid:plus-circle"></mat-icon>
+            </div>
+        </ng-template>
+    </div>
+</div>

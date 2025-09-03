@@ -1,0 +1,21 @@
+<div #assessmentContainer class="assessment relative container w-screen 
+                                p-4 rounded h-full">
+    <app-student-info></app-student-info>
+    <fuse-fullscreen [docElement]="selectedElement" [open]="true" class="absolute top-8 
+                                right-8 z-50"></fuse-fullscreen>
+
+    <div class="absolute top-8 left-1/2 -translate-x-24">
+        <fuse-alert
+            *ngIf="showAlert.value"
+            class=" mt-2 flex justify-center w-full" 
+            [appearance]="'soft'"
+            [dismissible]="true"
+            [dismissed]="false"
+            [showIcon]="true"
+            [type]="alert.type"
+            [@shake]="alert.type === 'error'">
+            {{ alertMessage.value }}
+        </fuse-alert>
+    </div>
+</div>
+

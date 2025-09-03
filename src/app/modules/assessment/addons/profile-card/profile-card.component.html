@@ -1,0 +1,64 @@
+<!-- <div class="relative w-full h-full flex justify-center mt-5">
+     <div class="{{colors[color]?.background}} absolute w-18 h-18 -mt-8 rounded-full
+     rounded-full flex justify-center items-center shadow-[0px_0px_0px_14px_#E1EAFC]
+     lg:w-[6.5rem] lg:h-[6.5rem]"
+     [ngClass]="{'hidden': !birthDate }">
+     <p class="text-white font-black md:text-4xl lg:text-5xl">
+     {{ age }}
+     </p>
+     </div>
+
+     <div class="flex flex-col items-center justify-around border-solid
+     border-2 border-slate-300 w-full h-full bg-white
+     shadow-[0px_0px_0px_14px] {{color? colors[color].light: 'shadow-gray-300'}}">
+     <app-profile-avatar [imageSrc]="imageSrc"
+     [sizeClasses]="size['default'].avatar"></app-profile-avatar>
+     <div [ngClass]="{'-mb-8': subjects.length > 0}">
+     <p class="text-orange-800 {{size['default'].text}} font-['Handlee']">
+     {{ name }}
+     </p>
+     </div>
+     <div class="flex flex-row flex-wrap items-center justify-center">
+     <div *ngFor="let subject of subjects"
+     class = "rounded-xl {{colors[color]?.background}}
+     text-white text-2xl font-bold py-2.5
+     mt-2.5 px-4 mr-3.5">
+     {{subject}}
+     </div>
+     </div>
+     </div>
+
+     </div> -->
+<div class="relative w-full h-full flex justify-center mt-5">
+  <div class="absolute w-20 h-20 rounded-full bg-slate-300/50 p-2
+      -m-3.5 lg:w-[6.5rem] lg:h-[6.5rem] lg:-mt-8"
+      [ngClass]="{'hidden': !birthDate }">
+    <div class="{{colors[color]?.background}} rounded-full
+        flex justify-center items-center w-full h-full">
+      <p class="text-white font-black md:text-4xl lg:text-5xl">
+        {{ age }}
+      </p>
+    </div>
+  </div>
+  <div class="{{colors[color]?.light}} w-full h-full
+      p-[18px]"
+      [ngClass]="{'bg-gray-100': !color}">
+    <div class="flex flex-col items-center justify-around border-solid
+        border-2 border-slate-300 w-full h-full bg-white">
+      <app-profile-avatar [imageSrc]="imageSrc"></app-profile-avatar>
+      <div [ngClass]="{'-mb-8': subjects?.length > 0}">
+        <p class="{{colors[color]?.font}} mb-2 text-4xl font-['Handlee']">
+          {{ name }}
+        </p>
+      </div>
+      <div class="flex flex-row flex-wrap items-center justify-center pb-2 mt-4 mb-1 scrollbar-hidden">
+        <div *ngFor="let subject of subjects" 
+        class = "rounded-xl {{colors[color]?.background}}
+        text-white text-2xl font-bold py-2.5 
+        mt-1 px-4 mx-2">
+          {{subject}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

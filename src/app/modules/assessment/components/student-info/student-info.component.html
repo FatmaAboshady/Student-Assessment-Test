@@ -1,0 +1,1721 @@
+<div class="student-info container h-full" id="custom-html">
+  <form [formGroup]="studentInfoForm" class="h-full">
+    <mat-stepper linear class="h-full" (selectionChange)="onStepChange($event)" #stepper>
+      <!------------welcome page  -------------->
+      <mat-step>
+	    <div class="flex flex-col items-center justify-center h-full
+            my-7 sm:flex-row lg:mb-9 lg:mt-14">
+	      <div class="w-auto sm:-ml-40 sm:basis-[40rem] md:ml-auto">
+	        <img src="assets/images/assessment/welcome-full.svg"
+                alt="welcome image" />
+	      </div>
+	      <div class="mt-5 sm:-mt-4 sm:basis-[29rem] sm:-ml-16
+              md:ml-auto">
+	        <div class="flex flex-col items-center text-center
+                justify-center md:text-left md:items-start">
+	          <p class="text-slate-500 text-lg lg:text-2xl mb-4">
+                  Assalamu Alaikom!
+            </p>
+            <div class="w-full">
+              <div class=" w-full flex flex-col justify-center items-center md:items-start">
+                <mat-form-field *ngIf="!currentUserRoles?.includes('Teacher')"
+                  appearance="outline" class="step0 w-full">
+                  <mat-label class="text-gray-700 border-gray-700 dark:text-gray-400">Client</mat-label>
+                  <mat-select [disabled]="isLoading" [formControl]="clientId" (openedChange)="clientsSearchInput.focus()" required >
+                    <input #clientsSearchInput class="mat-select-search-input dark:bg-gray-300 dark:text-gray-700" (keyup)="searchForClients($event)" autocomplete="off" placeholder="Search...">
+                    <button *ngIf="clientsSearchInput.value" (click)="resetClientsSearch()" mat-icon-button  class="mat-select-search-clear">
+                      <mat-icon [svgIcon]="'close'" class="mt-2 mr-2"></mat-icon>
+                    </button>
+                    <mat-option *ngIf="!(clients | async)?.length">Search and select one</mat-option>
+                    <mat-option *ngFor="let c of clients | async"
+                    [value]="c.id+'__'+c.firstName+' '+c.lastName+'__'+c.email+'__'+c.phone1" (click)="getClientStudents(c)">{{c.firstName+' '+c.lastName+' ('+c.email+')'}} </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field *ngIf="currentUserRoles?.includes('Teacher')" appearance="outline" class="step0 w-full">
+                  <mat-label class="text-gray-700 border-gray-700 dark:text-gray-400">Client</mat-label>
+                  <input matInput type="text" [formControl]="clientId" value="{{evaluationClient?.firstName}} {{evaluationClient?.lastName}} ({{evaluationClient?.email}})" readonly>
+                </mat-form-field>
+
+              </div>
+            </div>
+
+	          <div
+	              class="text-orange-800 text-3xl font-black
+                  leading-none my-2 sm:text-5xl md:text-6xl
+                  lg:text-7xl">
+	              <p> Welcome to
+                  </p>
+	          </div>
+              <div class="flex flex-row flex-auto items-center">
+                <button *ngIf="flag !== 0 && clientId?.value" [disabled]="isLoading" matStepperNext type="button"
+                    class="bg-orange-800 w-32 h-9 text-white
+                    rounded-[14px] text-base font-bold
+                    md:w-36 md:h-10 lg:text-xl lg:w-44
+                    lg:h-14">
+                 Let's Begin 
+                </button>
+                <mat-spinner *ngIf="isLoading" diameter="24" class="spinner text-primary ml-3"></mat-spinner>
+              </div>
+	        </div>
+	      </div>
+	    </div>
+      </mat-step>
+      <!------------ /welcome page -------------->
+      <!------------ Step 0 -------------->
+      <mat-step formArrayName="studentsInfo" [label]="'Students Names'">
+	    <h1 class="text-center font-normal text-base text-slate-500
+            sm:text-lg md:text-2xl lg:text-3xl my-8">
+	      Who is joining today?
+	    </h1>
+	    <div class="w-full justify-center items-center text-center
+            relative">
+	      <div class="h-full flex flex-col items-center
+              justify-center">
+              <div *ngFor="let student of studentsInfo.controls; let i=index" class="w-3/5 flex justify-center ">
+                <mat-form-field appearance="fill" class="step0 w-80 text-center no-shadow" [formGroup]="student">
+                  <input matInput formControlName="firstName" autocomplete="off"
+                    (change)="handleStudent(i)"
+                    class="text-lg font-['Handlee'] py-[14px] text-center
+                    placeholder:text-stone-400 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}
+                    sm:text-xl md:text-2xl lg:text-3xl rounded-l-3xl bg-slate-100"
+                    placeholder="First Name" required>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="step0 w-80 text-center no-shadow" [formGroup]="student">
+                  <input matInput formControlName="lastName" autocomplete="off"
+                        (change)="handleStudent(i)"
+                        class="text-lg font-['Handlee'] py-[14px] text-center
+                        placeholder:text-stone-400 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}
+                        sm:text-xl md:text-2xl lg:text-3xl rounded-r-3xl bg-slate-100"
+                        placeholder="Last Name" required>
+                </mat-form-field>
+                <button class="w-[42px] h-[42px] rounded my-2" (click)="deleteStudent(i)">
+                  <mat-icon class="text-slate-500  hover:text-red-600" svgIcon="close"></mat-icon>
+                </button>
+              </div>
+              <div class="flex flex-row ml-[25%] mt-2" (click)="addStudent()">
+	            <button class="w-2 sm:w-4 md:w-5 lg:w-6 mr-1.5">
+	              <svg xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 512 512">
+	                <path fill="#8A8A8A"
+	                    d="M256 512c141.4 0 256-114.6 256-256S397.4 0
+                        256 0S0 114.6 0 256S114.6 512 256 512zM232
+                        344V280H168c-13.3 0-24-10.7-24-24s10.7-24
+                        24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24
+                        24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24
+                        24H280v64c0 13.3-10.7 24-24
+                        24s-24-10.7-24-24z" />
+	              </svg>
+	            </button>
+	            <p class="cursor-pointer font-normal text-slate-500 text-xs w-20
+                    sm:w-auto sm:text-base">
+	              More Students Joining Today?
+	            </p>
+	          </div>
+	      </div>
+	      <app-slider-controller [control]="'previous'">
+          </app-slider-controller>
+	      <app-slider-controller
+              [control]="'next'" [disabled]="isLoading || studentsInfo.at(-1).get('firstName').invalid || studentsInfo.at(-1).get('lastName').invalid"
+              [color]="studentsInfo.at(0).get('assessmentData').get('color')?.value"
+              (click)="createNewStudents()">
+        </app-slider-controller>
+	    </div>
+      </mat-step>
+      <!------------ /Step 0 -------------->
+      <ng-container formArrayName="studentsInfo">
+        <ng-container *ngFor="let student of studentsInfo.controls;
+            let i=index" [formGroup]="student">
+          <!------------ Step 1 -------------->
+          <mat-step [label]="'Choose Style'">
+	        <div class="relative w-full h-full">
+	          <div class="grid grid-cols-2 gap-x-0 w-[103%] md:m-auto
+                  md:grid-cols-3 md:gap-x-20 md:w-10/12 m-auto
+                  h-full text-center justify-items-center">
+	            <!-- avatars -->
+	            <div class="order-3 md:mt-7 md:order-1">
+                  <h2 class="text-slate-500 md:text-xl
+                      md:font-semibold mb-2.5">Choose Avatar</h2>
+	              <app-avatars-list
+                      (selectedAvatarEvent) = "addStudentData('avatar',
+                      $event.src, i)"
+                      [selected]="student.get('avatar').value"
+                      [color]="student.get('assessmentData').get('color').value">
+                  </app-avatars-list>
+	            </div>
+
+	            <!-- profile -->
+                <div class="order-1 row-span-2 mt-12 -mr-16 w-[273px]
+                            h-[400px] md:order-2 md:w-72 md:h-[368px]
+                            md:m-3.5">
+                  <app-profile-card
+                      [name]="student.get('firstName').value"
+                      [imageSrc]="student.get('avatar').value"
+                      [color]="student.get('assessmentData').get('color').value">
+                  </app-profile-card>
+                </div>
+	            <!-- color & date -->
+	            <div class="mt-7 order-2 mb-4 md:order-3">
+                  <!-- container -->
+	              <div class="flex flex-col justify-between
+                      items-center">
+                    <!-- Color -->
+                    <ng-container>
+                      <app-color-pallete
+                          [selected]="student.get('assessmentData').get('color').value"
+                          (selectedColorEvent)="
+                          addStudentData('color', $event, i)">
+                      </app-color-pallete>
+                    </ng-container>
+                    <!-- /Color -->
+                    <!-- date -->
+                    <div class="mt-3.5 md:mt-6">
+                      <h2 class="text-slate-500 text-base font-semibold
+                          md:text-xl mb-2.5">Date of Birth</h2>
+                      <mat-form-field appearance="fill"
+                          class=""
+                          [formGroup]="student">
+                        <input matInput [matDatepicker]="picker"
+                            autocomplete="off" [max]="maxDate"
+                            formControlName="birthDate" required>
+                        <mat-datepicker-toggle matSuffix
+                            [for]="picker">
+                        </mat-datepicker-toggle>
+                        <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+                      </mat-form-field>
+                    </div>
+                    <!-- /date -->
+                    <!-- Gender -->
+                    <div>
+                      <h2 class="text-slate-500 text-base font-semibold
+                          md:text-xl mb-2.5">Gender</h2>
+                      <app-gender-selector
+                          [gender]="student.get('gender').value"
+                          (selectedGenderEvent)="
+                          addStudentData('gender', $event, i)"
+                          [color]="student.get('assessmentData').get('color').value">
+                      </app-gender-selector>
+                    </div>
+                    <!-- /Gender -->
+                  </div>
+                  <!-- /container -->
+	            </div>
+	          </div>
+	          <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value"
+                  (click)="refreshStuntI(i)">
+              </app-slider-controller>
+	          <app-slider-controller
+                  [disabled]="studentsInfo.at(i).get('birthDate').invalid ||
+                              studentsInfo.at(i).get('avatar').invalid ||
+                              studentsInfo.at(i).get('gender').invalid ||
+                              studentsInfo.at(i).get('assessmentData').get('color').invalid ||
+                              isLoading
+                              "
+                  [control]="'next'"
+                  [color]="student.get('assessmentData').get('color').value"
+                  (click)="studentsInfo.at(i).get('birthDate').valid && studentsInfo.at(i).get('avatar').valid && studentsInfo.at(i).get('gender').valid ? updateStudent(i,1, student.get('id')?.value): ''; studentsInfo.at(i).get('birthDate').valid? handleAge(): ''">
+              </app-slider-controller>
+	        </div>
+            <div class="mt-10 h-6 flex flex-auto w-full justify-center">
+                <mat-spinner  *ngIf="isLoading" diameter="24" class="spinner text-primary"></mat-spinner>
+            </div>
+          </mat-step>
+          <!------------ /Step 1 -------------->
+          <!------------ Step 2 -------------->
+          <mat-step [label]="'Goals'">
+            <div class="relative w-full h-full">
+              <div class="flex flex-row justify-center items-center
+                  lg:mt-3.5 md:h-[27rem] lg:h-[30rem]">
+                <div class="hidden md:block md:w-[17rem] md:h-[26rem]
+                    lg:w-80 lg:h-[29rem]">
+                  <app-profile-card
+                      [name]="student.get('firstName').value"
+                      [imageSrc]="student.get('avatar').value"
+                      [color]="student.get('assessmentData').get('color').value"
+                      [birthDate]="student.get('birthDate').value">
+                  </app-profile-card>
+                </div>
+                <div class="flex flex-col text-center sm:w-4/5
+                    md:w-3/5 lg:w-2/5 md:pl-10 lg:-mt-8">
+                  <h1 class="my-7 text-3xl text-zinc-500">
+                    What are your goals?
+                  </h1>
+                  <app-memo-card
+                      [color]="student.get('assessmentData').get('color').value"
+                      [placeholder]="'I want to memorize Quran by the age of ...'"
+                      [selected]="student.get('assessmentData').get('goal').value"
+                      [retrievedSubjects]="student.get('assessmentData').get('subjects')?.value"
+                      [retrievedGoals]="student.get('assessmentData').get('goal')?.value"
+                      (subjects)="addStudentData('subjects', $event, i)"
+                      (goals)="addStudentData('goal', $event, i)">
+                  </app-memo-card>
+                </div>
+	            <app-slider-controller
+                    [control]="'previous'"
+                    [color]="student.get('assessmentData').get('color').value">
+                </app-slider-controller>
+                <app-slider-controller
+                    [disabled]="studentsInfo.at(i).get('assessmentData').get('goal').invalid || !student.get('assessmentData').get('subjects')?.value?.length || isLoading"
+                    [control]="'next'"
+                    [color]="student.get('assessmentData').get('color').value"
+                    (click)="studentsInfo.at(i).get('assessmentData').get('goal').valid ? updateStudent(i, 2, student.get('id')?.value): null; setStudentsInfoForm()">
+                </app-slider-controller>
+              </div>
+            </div>
+            <div class="mt-10 h-6 flex flex-auto w-full justify-center">
+                <mat-spinner  *ngIf="isLoading" diameter="24" class="spinner text-primary"></mat-spinner>
+            </div>
+          </mat-step>
+          <!------------ /Step 2 -------------->
+          <!------------- Step 3 -------------->
+          <mat-step *ngIf="false">
+            <div class="relative w-full h-full">
+              <div class="w-full h-full md:flex md:flex-row
+                  md:justify-center md:mt-5">
+                <div class="hidden md:inline md:w-[266px] md:h-[366px]
+                    md:mr-4 lg:w-80 lg:h-[26rem]">
+                  <app-profile-card
+                      [name]="student.get('firstName').value"
+                      [imageSrc]="student.get('avatar').value"
+                      [color]="student.get('assessmentData').get('color').value"
+                      [birthDate]="student.get('birthDate').value">
+                  </app-profile-card>
+                </div>
+                <div class="flex flex-col items-center md:mt-6">
+                  <h1 class="text-3xl text-slate-500 mb-8">
+                    What do you wish to study?
+                  </h1>
+                  <div class="scrollbar-hidden h-[60vh]">
+                    <div class="{{colors[student.get('assessmentData').get('color').value]?.light}} p-3 pb-5 rounded-xl mb-8">
+                      <h2 class="text-center font-bold mb-3 text-2xl {{colors[student.get('assessmentData').get('color').value]?.font}}">
+                        RECOMMENDED STARTING POINT
+                      </h2>
+                      <div class="grid grid-cols-3 gap-4">
+                        <div class="col-span-1">
+                          <div class="pointer flex flex-col w-[180px] h-[193px] pb-3 border-solid border-[1px]
+                          lg:w-[200px] px-3 text-center border-gray-500 rounded-xl items-center"
+                          [ngClass]="[this.studentsInfo.value[i].assessmentData.subjects?.includes(subjects[13].name)
+                          ? colors[student.get('assessmentData').get('color').value]?.background : 'bg-white']"
+                          (click)="handleSubjects(subjects[13], 13, i)">
+                            <img class="w-[71px] h-[71px] mt-3.5 lg:w-[100px] lg:h-[100px]"
+                            src={{subjects[13].avatar}}>
+                            <p class=" text-sm text-center w-40
+                                font-semibold mt-1
+                                lg:w-full my-[0.4rem]"
+                                [ngClass]="[this.studentsInfo.value[i].assessmentData.subjects?.includes(subjects[13].name)
+                                ? 'text-white' : '']">
+                                {{subjects[13].name}}
+                            </p>
+                            <p class="text-sm lg:inline">
+                            Foundation First: Embrace the Core of Your Faith...</p>
+                          </div>
+                        </div>
+                        <div class="col-span-2 w-[300px] mt-3 lg:w-[450px]">
+                          <h2 class="font-bold text-slate-500 text-lg">Want to start from scratch?</h2>
+                          <p class="text-md mr-2 mt-2"> {{subjects[13].summary}} </p>
+                        </div>
+                      </div>
+                    </div>
+                    <h2 class="text-center text-slate-500 font-bold mb-3">CORE SUBJECTS</h2>
+                    <div  class="grid grid-cols-3 gap-5 pb-4">
+                      <div class="" *ngFor="let subject of subjects;
+                      let index = index" [ngClass]="{'hidden': index > 6}">
+                        <div  *ngIf="index < 6"
+                            class="pointer flex flex-col w-[180px] h-[193px] pb-3
+                            border-solid
+                            border-[1px] rounded-xl items-center
+                            lg:w-[200px] lg:h-[200px] text-center"
+                            [ngClass]="[ this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? colors[student.get('assessmentData').get('color').value]?.border : 'border-gray-500',
+                            this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? 'border-[5px] ' : '',
+                            this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? colors[student.get('assessmentData').get('color').value]?.light : '',]"
+                            (click)="handleSubjects(subject, index,i)" >
+                            <img class="w-[71px] h-[71px] mt-3.5 lg:w-[100px] lg:h-[100px]"
+                            [ngClass]="{'mt-2.5 ':this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])}"
+                            src={{subject.avatar}}>
+                            <p class=" text-sm text-center w-40
+                                font-semibold mt-1
+                                lg:w-full my-[0.4rem]"
+                                [ngClass]="[this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                                ? colors[student.get('assessmentData').get('color').value]?.font : 'text-gray-500']">
+                              {{subject['name']}}
+                            </p>
+                            <p class="hidden text-sm lg:inline">
+                                {{subject['summary']}}
+                            </p>
+                        </div>
+                      </div>
+                    </div>
+                    <h2 class="text-center text-gray-500 font-bold mb-3">OTHER SUBJECTS</h2>
+                    <div  class="grid grid-cols-3 gap-5 pb-4">
+                      <div class="" *ngFor="let subject of subjects;
+                      let index = index" [ngClass]="{'hidden': index < 6}">
+                        <div  *ngIf="index > 5 && index  < 13"
+                            class="pointer flex flex-col w-[180px] h-[200px] pb-3
+                            border-solid
+                            border-[1px] rounded-xl items-center
+                            lg:w-[200px] text-center"
+                            [ngClass]="[ this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? colors[student.get('assessmentData').get('color').value]?.border : 'border-gray-500',
+                            this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? 'border-[5px]' : 'border',
+                            this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                            ? colors[student.get('assessmentData').get('color').value]?.light : '',]"
+                            (click)="handleSubjects(subject, index,i)" >
+                            <img class="w-[71px] h-[71px] mt-3.5 lg:w-[100px] lg:h-[100px]"
+                            [ngClass]="{'mt-2.5 ':this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])}"
+                            src={{subject.avatar}}>
+                            <p class=" text-sm text-center w-40
+                                font-semibold mt-1
+                                lg:w-full my-[0.4rem]"
+                                [ngClass]="[this.studentsInfo.value[i].assessmentData.subjects?.includes(subject['name'])
+                                ? colors[student.get('assessmentData').get('color').value]?.font : 'text-gray-500']">
+                              {{subject['name']}}
+                            </p>
+                            <p class="text-sm lg:inline">{{subject['summary']}}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <app-slider-controller
+                  [disabled]="studentsInfo.at(i).get('assessmentData').get('subjects').invalid"
+                  [control]="'next'"
+                  [color]="student.get('assessmentData').get('color').value"
+                  (click)="studentsInfo.at(i).get('assessmentData').get('subjects').valid ? updateStudent(i, 3, student.get('id')?.value): ''; setStudentsInfoForm()">
+              </app-slider-controller>
+            </div>
+          </mat-step>
+          <!------------ /Step 3 -------------->
+          <!------------- step 4 -------------->
+          <mat-step [label]="'icebreak'">
+            <div class="relative w-full h-full">
+              <div class="w-full h-[32rem] md:flex md:flex-row md:justify-center md:mt-6 md:px-11">
+                <div class="hidden md:inline md:w-[266px] md:mr-5 md:-mt-2.5 lg:w-80 h-full">
+                    <app-profile-card
+                        [name]="student.get('firstName').value"
+                        [imageSrc]="student.get('avatar').value"
+                        [color]="student.get('assessmentData').get('color').value"
+                        [birthDate]="student.get('birthDate').value"
+                        [subjects]="student.get('assessmentData').get('subjects').value">
+                  </app-profile-card>
+                </div>
+
+                <!-- --------- There was conflict here, if you sure, plz clean code and re commuit  ------------ -->
+                <!-- <div class="grid grid-cols-2 gap-5 h-[60vh] scrollbar-hidden m-auto md:m-0 w-[454px] lg:w-[635px]">
+                  <div [ngClass]="{'flex flex-col cursor-pointer relative': studentAge[i] >=20}">
+                    <p class="text-xl text-slate-500 text-center w-52 m-auto pb-3.5">
+                     {{studentAge[i] >=20 ? 'What specific goals or objectives do you hope to achieve through our program?' : 'What is your favorite cartoon or superhero?'}} -->
+                <div class="grid grid-cols-2 gap-5 h-full m-auto md:m-0 w-[454px] lg:w-[635px]">
+                  <div class="relative flex flex-col">
+                    <p class="text-xl text-slate-500 text-center m-auto mt-0 pb-3.5">
+                     {{studentAge[i] >=20 ? 'What specific goals or objectives do you hope to achieve through our program?' : 'What is your favorite cartoon or superhero ?'}}
+
+
+                    </p>
+                    <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px]">
+                      <app-memo-card
+                          [rows]="2" [border]="true"
+                          [color]="student.get('assessmentData').get('color').value"
+                          [selected]="student.get('assessmentData').get('favorites')?.get('cartoon')?.value"
+                          (selectedTextEvent)= "addStudentData('cartoon', $event, i)">
+                      </app-memo-card>
+                    </div>
+                  </div>
+                  <div class="relative flex flex-col">
+                    <p class="text-xl text-slate-500 text-center m-auto mt-0 pb-3.5">
+
+                      {{studentAge[i] >=20 ? 'How do you learn best? For instance, do you prefer visual aids, repetitive practice, interactive discussions, or another method?' : ' Which grade are you in at school?'}}
+
+                    </p>
+                    <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] ">
+                      <app-memo-card
+                          [rows]="2" [border]="true"
+                          [color]="student.get('assessmentData').get('color').value"
+                          [selected]="student.get('assessmentData').get('favorites')?.get('schoolGrade')?.value"
+                          (selectedTextEvent)= "addStudentData('schoolGrade', $event, i)">
+                      </app-memo-card>
+                    </div>
+                  </div>
+                  <div class="relative flex flex-col">
+                    <p class="text-xl text-slate-500 text-center m-auto mt-0 pb-3.5">
+
+                        {{studentAge[i] >=20 ? 'What are the top three qualities or characteristics you value in an educator?' : ' What is your favorite subject?'}}
+
+                    </p>
+                    <div class="mx-auto w-[213px] h-[96px] lg:w-[283px]
+                        lg:h-[123px]">
+                      <app-memo-card
+                          [rows]="2" [border]="true"
+                          [color]="student.get('assessmentData').get('color').value"
+                          [selected]="student.get('assessmentData').get('favorites')?.get('schoolSubject')?.value"
+                          (selectedTextEvent)= "addStudentData('schoolSubject',
+                                 $event, i)">
+                      </app-memo-card>
+                    </div>
+                  </div>
+                  <div class="relative flex flex-col">
+                    <p class="text-xl text-slate-500 text-center m-auto mt-0 pb-3.5">
+
+                        {{studentAge[i] >=20 ? 'Do you prefer periodic assessments or informal, conversational feedback on your progress?' : ' What is your favorite sport or game?'}}
+
+                    </p>
+                    <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] ">
+                      <app-memo-card
+                          [rows]="2" [border]="true"
+                          [color]="student.get('assessmentData').get('color').value"
+                          [selected]="student.get('assessmentData').get('favorites')?.get('game')?.value"
+                          (selectedTextEvent)= "addStudentData('game', $event, i)">
+                      </app-memo-card>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <app-slider-controller
+                  [disabled]="studentsInfo.at(i).get('assessmentData').get('favorites').invalid || isLoading"
+                  [control]="'next'"
+                  [color]="student.get('assessmentData').get('color').value"
+                  (click)="studentsInfo.at(i).get('assessmentData').get('favorites').valid ? updateStudent(i, 4, student.get('id')?.value): ''">
+              </app-slider-controller>
+            </div>
+            <div class="mt-10 h-6 flex flex-auto w-full justify-center">
+                <mat-spinner  *ngIf="isLoading" diameter="24" class="spinner text-primary"></mat-spinner>
+            </div>
+          </mat-step>
+          <!------------ /step 4 -------------->
+          <!------------  step 5 -------------->
+         <!-- activity will be done later -->
+          <!-- <mat-step>
+            <div class="relative w-full h-full">
+              <div class="w-full h-full md:flex md:flex-row
+                  md:justify-center md:mt-6 md:px-11">
+                <div class="hidden md:inline md:w-[266px] md:h-[366px]
+                    md:mr-10 md:-mt-2.5 lg:w-80 lg:h-[26rem]
+                    lg:mr-24">
+                  <app-profile-card
+                      [name]="student.get('firstName').value"
+                      [imageSrc]="student.get('avatar').value"
+                      [color]="student.get('assessmentData').get('color').value"
+                      [birthDate]="student.get('birthDate').value"
+                      [subjects]="student.get('assessmentData').get('subjects').value">
+                  </app-profile-card>
+                </div>
+                <div>
+                  <h1 class="text-center text-xl text-slate-500
+                      text-center w-52 m-auto my-5 md:-mt-3">
+                    Choose an activity
+                  </h1>
+                  <app-activities [color]="student.get('assessmentData').get('color').value">
+                  </app-activities>
+                </div>
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <app-slider-controller
+                  [control]="'next'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+            </div>
+          </mat-step> -->
+          <!------------ /step 5 -------------->
+          <!------------  step 6 -------------->
+          <mat-step [label]="'questions'">
+            <div class="relative w-full h-full" *ngIf="(currentStudentIndex|async) === i">
+
+              <div class="h-[75vh] mx-15 flex flex-col items-center" Layout [isAssessment]="true">
+
+                <div class="text-3xl text-slate-500">
+                  {{(currentQuestions|async)?.[0]?.title?.en || 'Choose'}}
+                </div>
+
+                <div class="w-30 h-[3px] bg-slate-500"></div>
+
+                <multiple-choice [source]="'assessment'"
+                  *ngIf="(currentQuestions|async)?.[0]?.template === 'Multiple Choice'"
+                  class="w-full h-full" (click)="toggleDisabledQuestion('enable')">
+                </multiple-choice>
+
+                <true-or-false [source]="'assessment'"
+                  *ngIf="(currentQuestions|async)?.[0]?.template === 'True Or False'"
+                  class="w-full h-full" (click)="toggleDisabledQuestion('enable')">
+                </true-or-false>
+
+                <audio-options [source]="'assessment'"
+                  *ngIf="(currentQuestions|async)?.[0]?.template === 'Audio Options'"
+                  class="w-full h-full" (click)="toggleDisabledQuestion('enable')">
+                </audio-options>
+
+                <missing-alphabet [source]="'assessment'"
+                  *ngIf="(currentQuestions|async)?.[0]?.template === 'Missing Alphabet'"
+                  class="w-full h-full" (click)="toggleDisabledQuestion('enable')">
+                </missing-alphabet>
+
+                <!--Quran Memorization-->
+                <div class="flex flex-col w-full h-full justify-center items-center" [formGroup]="memorizationPlacementForm"
+                *ngIf="(currentQuestions|async)?.[0]?.template === 'Memorization'">
+
+                  <!--First Row-->
+                  <div class="grid grid-cols-2 auto-rows-min gap-5">
+
+                    <!--1-->
+                    <!-- <div class="flex flex-col justify-between items-center">
+                      <p class="text-xl text-slate-500 text-center pb-3.5">
+                        How many Juz' do you memorize?
+                      </p>
+                      <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] border-2 border-solid rounded-2xl
+                      flex justify-center items-center {{colors[student.get('assessmentData').get('color').value]?.border}}">
+                        <input type="number" formControlName="oldJuz" class="text-7xl w-26 text-center
+                        {{colors[student.get('assessmentData').get('color').value]?.font}}">
+                      </div>
+                    </div> -->
+
+                    <!--2-->
+                    <div class="flex flex-col justify-between items-center">
+                      <p class="text-xl text-slate-500 text-center pb-3.5">
+                        Which Juz' do you want to memorize?
+                      </p>
+                      <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] border-2 border-solid rounded-2xl
+                      flex justify-center items-center {{colors[student.get('assessmentData').get('color').value]?.border}}">
+                        <input type="number" min="1" max="30" formControlName="wantedJuz" (input)="changeJuz($event)" class="text-7xl w-26 text-center select-none
+                        {{colors[student.get('assessmentData').get('color').value]?.font}}">
+                      </div>
+                    </div>
+
+                    <!--3-->
+                    <!-- <div class="flex flex-col justify-between items-center">
+                      <p class="text-xl text-slate-500 text-center pb-3.5">
+                        Which Surah do you want to memorize?
+                      </p>
+                      <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] border-2 border-solid rounded-2xl
+                      flex justify-center items-center {{colors[student.get('assessmentData').get('color').value]?.border}}">
+                        <input type="text" formControlName="wantedSurah" class="text-7xl w-full text-center
+                        {{colors[student.get('assessmentData').get('color').value]?.font}}">
+                      </div>
+                    </div> -->
+
+                    <!--4-->
+                    <div class="flex flex-col justify-between items-center">
+                      <p class="text-xl text-slate-500 text-center pb-3.5">
+                        How many Pages can you memorize in half an hour?
+                      </p>
+                      <div class="mx-auto w-[213px] h-[96px] lg:w-[283px] lg:h-[123px] border-2 border-solid rounded-2xl
+                      flex justify-center items-center {{colors[student.get('assessmentData').get('color').value]?.border}}">
+                        <input type="number" min="0.5" max="2.5" step="0.5"  formControlName="revisionPages" (input)="changeRevisionPages($event)" class="text-7xl w-26 text-center select-none
+                        {{colors[student.get('assessmentData').get('color').value]?.font}}" (click)="toggleDisabledQuestion('enable')">
+                      </div>
+                    </div>
+
+                    <!--5-->
+                    <div class="flex flex-col justify-between items-center col-span-2 mt-12">
+                      <p class="text-xl text-slate-500 text-center pb-3.5">
+                        Do you want to review what your already memorized?
+                      </p>
+                      <mat-button-toggle-group >
+                        <mat-button-toggle value="'Yes'" (change)="memorizationPlacementForm.get('isRevision').patchValue(true)" class="text-xl">Yes</mat-button-toggle>
+                        <mat-button-toggle value="'No'" (change)="memorizationPlacementForm.get('isRevision').patchValue(false)" class="text-xl">No</mat-button-toggle>
+                      </mat-button-toggle-group>
+                    </div>
+                <!--memorizationPlacementForm.get('isRevision').patchValue-->
+                  </div>
+                </div>
+                <!-- <button-syllabus
+                  class="-ml-5 self-center"
+                  type="trueSign"
+                  trueSign="default"
+                  (click)="submitAnswer()">
+                </button-syllabus> -->
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <button (click)="submitAnswer(); displayPlacementProgress(i)" type="button"
+               >
+                <app-slider-controller
+                    [control]="'nextQuestion'"
+                    [answered]="!!(studentAnswer|async)?.action"
+                    [color]="student.get('assessmentData').get('color').value"
+                    >
+                </app-slider-controller>
+              </button>
+
+            </div>
+          </mat-step>
+          <!------------ /step 6 -------------->
+          <!------------- step 7 -------------->
+        <div *ngFor="let sortedSyllabi of sortedSyllabus2[i];
+          let newIndex = index">
+          <mat-step [label]="'Placement'">
+            <div class="relative w-full h-full">
+              <div>
+                <h1 class="text-center text-xl text-slate-500 lg:text-3xl lg:mt-3 mb-8" >
+                  Your placement for {{filteredSubjects[i][newIndex]?.subject}}
+                </h1>
+              </div>
+              <div class="grid grid-cols-2 md:flex md:flex-row md:justify-center md:w-[800px] md:mx-auto lg:w-[900px]">
+                <div class="row-start-1 flex flex-row items-start justify-end mt-5 md:order-1 md:w-full md:mt-0 lg:justify-center md:justify-center">
+
+                  <div [ngClass]="{'mx-15': activeType[i][newIndex] == 'seed'}">
+                    <div class="flex flex-col text-center items-center w-[100px] md:w-[134px] lg:w-[170px]"
+                        *ngIf="sortedSyllabi[0]?.seed.length > 0">
+                      <img *ngIf="activeType[i][newIndex] == 'seed'"
+                          class="w-[100px] md:w-[110px] lg:w-[180px]"
+                          alt="seed"
+                          src="assets/images/assessment/seed2.svg"/>
+                      <img *ngIf="['sprout', 'sapling', 'tree', 'matureTree'].includes(activeType[i][newIndex])"
+                          class="w-[100px] md:w-[110px] lg:w-[180px]"
+                          alt="seed"
+                          src="assets/images/assessment/seed3.svg"/>
+                      <p *ngIf="false" class="text-sm md:mt-3"
+                        [ngClass]="[
+                        activeType[i][newIndex] != 'seed'? 'opacity-40 text-gray-500': 'text-lg text-[#238D3B]',
+                        activeType[i][newIndex] != 'seed'? 'text-[#238D3B]': 'text-gray-500'
+                        ]">
+                        Preparatory Category
+                      </p>
+                      <h2 class="text-3xl lg:text-3xl"
+                          [ngClass]="[activeType[i][newIndex] != 'seed'? 'opacity-40 text-gray-500 font-semibold': 'text-xl text-[#238D3B] font-black', ['sprout', 'sapling', 'tree', 'matureTree'].includes(activeType[i][newIndex]) ? 'text-[#238D3B]': 'text-gray-500']">
+                      SEED
+                      </h2>
+                      <div class="hidden md:flex md:flex-row md:flex-wrap md:mt-7 lg:mx-2 items-center justify-center w-24  lg:w-36"
+                      [ngClass]="[activeType[i][newIndex] != 'seed'? 'opacity-40 md:w-32': 'lg:w-72 md:w-44']">
+                          <div *ngFor="let syllabi of sortedSyllabi[0]?.seed"
+                                [ngClass]="[activeType[i][newIndex] != 'seed'? 'mx-1': 'mx-2']">
+                            <app-grade-circle
+                              class="md:mr-2.5"
+                              [ngClass]="[syllabi.state == 'finished' && activeType[i][newIndex] != 'seed'? 'opacity-40 ': '']"
+                              value="{{syllabi.data.code?.slice(syllabi.data.code?.lastIndexOf('.')+1)}}"
+                              state={{syllabi.state}}
+                              color="{{studentsInfo.at(i).get('assessmentData').get('color').value}}">
+                            </app-grade-circle>
+                          </div>
+                      </div>
+
+                      <div *ngIf="activeType[i][newIndex] === 'seed'">
+                        <h2 *ngFor="let syllabus of sortedSyllabi[0]?.seed"  class="text-sm text-centerw-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                            <span *ngIf="syllabus.state == 'current' && syllabus.data"> {{syllabus.data.info}}</span>
+                        </h2>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div class="lg:ml-10" [ngClass]="{'lg:ml-25 md:ml-15 mr-15': activeType[i][newIndex] == 'sprout'}">
+                    <div class="flex flex-col items-center w-[100px] md:mt-0 md:w-[134px] lg:w-[170px]"
+                          *ngIf="sortedSyllabi[1]?.sprout?.length > 0"
+                          [ngClass]="{'mx-3': activeType[i][newIndex] == 'sprout'}">
+                      <img alt="sprout"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="activeType[i][newIndex] == 'sprout'"
+                            src="assets/images/assessment/sprout2.svg"/>
+                      <img alt="sprout"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="['sapling', 'tree', 'matureTree'].includes(activeType[i][newIndex])"
+                            src="assets/images/assessment/sprout3.svg"/>
+                      <img alt="sprout"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="activeType[i][newIndex] == 'seed'"
+                            src="assets/images/assessment/sprout1.svg"/>
+                      <p *ngIf="false" class="text-sm md:mt-3 lg:text-base"
+                          [ngClass]="[activeType[i][newIndex] != 'sprout'? 'opacity-40 text-gray-500': 'text-lg text-[#238D3B]', ['sapling', 'tree', 'matureTree'].includes(activeType[i][newIndex]) ? 'text-[#238D3B]': 'text-gray-500']">
+                        (A) Category
+                      </p>
+                      <h2 class="text-3xl  font-black lg:text-3xl"
+                          [ngClass]="[activeType[i][newIndex] != 'sprout'? 'opacity-40 text-gray-500 font-semibold': 'text-xl text-[#238D3B] font-black', ['sapling', 'tree', 'matureTree'].includes(activeType[i][newIndex]) ? 'text-[#238D3B]': 'text-gray-500']">
+                        SPROUT
+                      </h2>
+                      <div class="hidden md:flex md:flex-row md:flex-wrap md:mt-7 lg:mx-2 items-center justify-center w-24 lg:w-36"
+                      [ngClass]="[activeType[i][newIndex] != 'sprout'? 'opacity-40 md:w-32': 'lg:w-72 md:w-44']">
+                          <div *ngFor="let syllabi of sortedSyllabi[1]?.sprout"
+                                [ngClass]="[activeType[i][newIndex] != 'sprout'? 'mx-1': 'mx-3']">
+                            <app-grade-circle
+                            [ngClass]="[syllabi.state == 'finished' ? 'opacity-40 ': '']"
+                            class="md:mr-2.5"
+                            value="{{syllabi.data.code?.slice(syllabi.data.code?.lastIndexOf('.')+1)}}"
+                            state={{syllabi.state}}
+                            color="{{studentsInfo.at(i).get('assessmentData').get('color').value}}">
+                            </app-grade-circle>
+                          </div>
+                      </div>
+
+                      <h2 *ngIf="false && activeType[i][newIndex] === 'sprout'" class="text-sm text-center w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                        {{ setTypeInfo(filteredSubjects[i][newIndex]?.subject, 'sprout') }}
+                      </h2>
+
+                      <div *ngIf="activeType[i][newIndex] === 'sprout'">
+                        <h2 *ngFor="let syllabus of sortedSyllabi[1]?.sprout"  class="text-sm text-center w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                            <span *ngIf="syllabus.state == 'current' && syllabus.data"> {{syllabus.data.info}} </span>
+                        </h2>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div class="lg:ml-10" [ngClass]="{'lg:ml-25 md:ml-15 mr-15': activeType[i][newIndex] == 'sapling'}">
+                    <div class="flex flex-col items-center w-[100px] md:w-full md:mt-0 md:w-[134px] lg:w-[170px]"
+                         *ngIf="sortedSyllabi[2]?.sapling?.length > 0">
+                      <img alt="sapling"
+                           class="w-[100px] md:w-[110px] lg:w-[180px]"
+                           *ngIf="activeType[i][newIndex] == 'sapling'"
+                           src="assets/images/assessment/sapling2.svg"/>
+                      <img alt="sapling" class="w-[100px] md:w-[110px] lg:w-[180px]"
+                           *ngIf="['tree', 'matureTree'].includes(activeType[i][newIndex])"
+                           src="assets/images/assessment/sapling3.svg"/>
+                      <img alt="sapling" class="w-[100px] md:w-[110px] lg:w-[180px]"
+                           *ngIf="['sprout', 'seed'].includes(activeType[i][newIndex])"
+                           src="assets/images/assessment/sapling1.svg"/>
+                      <p *ngIf="false" class="text-sm md:mt-3 lg:text-base"
+                         [ngClass]="[activeType[i][newIndex] != 'sapling'? 'opacity-40 text-gray-500': 'text-lg text-[#238D3B]', ['tree', 'matureTree'].includes(activeType[i][newIndex]) ? 'text-[#238D3B]': 'text-gray-500']">
+                        Preparatory Category
+                      </p>
+                      <h2 class="text-3xl lg:text-3xl"
+                          [ngClass]="[activeType[i][newIndex] != 'sapling'? 'opacity-40 text-gray-500 font-semibold': 'text-xl text-[#238D3B] font-black', ['tree', 'matureTree'].includes(activeType[i][newIndex]) ? 'text-[#238D3B]': 'text-gray-500']">
+                        SAPLING
+                      </h2>
+                      <div class="hidden md:flex md:flex-row md:flex-wrap md:mt-7 lg:mx-2 items-center justify-center w-24 lg:w-36"
+                           [ngClass]="[activeType[i][newIndex] != 'sapling'? 'opacity-40 md:w-32': 'lg:w-72 md:w-44']">
+                          <div *ngFor="let syllabi of sortedSyllabi[2]?.sapling"
+                               [ngClass]="[activeType[i][newIndex] != 'sapling'? 'mx-1': 'mx-3']">
+                            <app-grade-circle
+                            [ngClass]="[syllabi.state == 'finished'? 'opacity-40 ': '']"
+                            class="md:mr-2.5"
+                            value="{{syllabi.data.code?.slice(syllabi.data.code.lastIndexOf('.')+1)}}"
+                            state={{syllabi.state}}
+                            color="{{studentsInfo.at(i).get('assessmentData').get('color').value}}">
+                            </app-grade-circle>
+                          </div>
+                      </div>
+
+                      <h2 *ngIf="false && activeType[i][newIndex] === 'sapling'" class="text-sm text-center w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                        {{ setTypeInfo(filteredSubjects[i][newIndex]?.subject, 'sapling') }}
+                      </h2>
+
+                      <div *ngIf="activeType[i][newIndex] === 'sapling'">
+                        <h2 *ngFor="let syllabus of sortedSyllabi[2]?.sapling"  class="text-sm text-center w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                            <span *ngIf="syllabus.state == 'current' && syllabus.data"> {{syllabus.data.info}} </span>
+                        </h2>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div class="lg:ml-10" [ngClass]="{'lg:ml-25 md:ml-15 mr-15': activeType[i][newIndex] == 'tree'}">
+                    <div class="flex flex-col items-center w-[100px] md:w-[134px] md:mt-[0px] lg:w-[170px]"
+                    *ngIf="sortedSyllabi[3]?.tree?.length > 0">
+                      <img alt="tree"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="activeType[i][newIndex] == 'tree'"
+                            src="assets/images/assessment/tree2.svg"/>
+                      <img alt="tree"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="activeType[i][newIndex] == 'matureTree'"
+                            src="assets/images/assessment/tree3.svg"/>
+                      <img alt="tree"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="['seed', 'sprout', 'sapling'].includes(activeType[i][newIndex])"
+                            src="assets/images/assessment/tree1.svg"/>
+                      <p *ngIf="false" class="text-sm text-gray-500 md:mt-[5px] lg:text-base"
+                          [ngClass]="[activeType[i][newIndex] != 'tree'? 'opacity-40 text-gray-500': 'text-lg text-[#238D3B]', activeType[i][newIndex] == 'matureTree'? 'text-[#238D3B]': 'text-gray-500']">
+                        (C) Category
+                      </p>
+                      <h2 class="text-3xl lg:text-3xl"
+                      [ngClass]="[activeType[i][newIndex] != 'tree'? 'opacity-40 text-gray-500 font-semibold': 'text-xl text-[#238D3B] font-black',  activeType[i][newIndex] == 'matureTree'? 'text-[#238D3B]': 'text-gray-500']">
+                      TREE
+                      </h2>
+                      <div class="hidden md:flex md:flex-row md:flex-wrap md:mt-7 lg:mx-2 items-center justify-center w-24 lg:w-36"
+                      [ngClass]="[activeType[i][newIndex] != 'tree'? 'opacity-40 md:w-32': 'lg:w-72 md:w-44']">
+                        <div *ngFor="let syllabi of sortedSyllabi[3]?.tree; let index = index"
+                        [ngClass]="[activeType[i][newIndex] != 'tree'? 'mx-1': 'mx-3']">
+                        <app-grade-circle
+                          class="md:mr-2.5"
+                          value="{{syllabi.data.code?.slice(syllabi.data.code?.lastIndexOf('.')+1)}}"
+                          state={{syllabi.state}}
+                          [ngClass]="[syllabi.state == 'finished' ? 'opacity-40 ': '']"
+                          color="{{studentsInfo.at(i).get('assessmentData').get('color').value}}">
+                          </app-grade-circle>
+                        </div>
+                      </div>
+
+                      <h2 *ngIf="false && activeType[i][newIndex] === 'tree'" class="text-sm text-center w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                        {{ setTypeInfo(filteredSubjects[i][newIndex]?.subject, 'tree') }}
+                      </h2>
+
+                      <div *ngIf="activeType[i][newIndex] === 'tree'">
+                        <h2 *ngFor="let syllabus of sortedSyllabi[3]?.tree"  class="text-sm text-center  w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                            <span *ngIf="syllabus.state == 'current' && syllabus.data"> {{syllabus.data.info}}</span>
+                        </h2>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div class="lg:ml-10" [ngClass]="{'lg:ml-25 md:ml-15 mr-15': activeType[i][newIndex] == 'matureTree'}">
+                    <div class="flex flex-col items-center text-center w-[100px] mx-1 md:w-[134px] md:mt-[0px] lg:w-[170px]"
+                          *ngIf="sortedSyllabi[4]?.matureTree?.length > 0">
+                      <img alt="matureTree"
+                            class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="activeType[i][newIndex] == 'matureTree'"
+                            src="assets/images/assessment/mature-tree2.svg"/>
+                      <img alt="matureTree" class="w-[100px] md:w-[110px] lg:w-[180px]"
+                            *ngIf="['seed', 'sprout', 'sapling', 'tree'].includes(activeType[i][newIndex])"
+                            src="assets/images/assessment/mature-tree1.svg"/>
+                      <p *ngIf="false" class="text-sm text-gray-500 md:mt-1.5 lg:text-base"
+                      [ngClass]="[activeType[i][newIndex] != 'matureTree'? 'opacity-40 text-gray-500': 'text-lg text-[#238D3B]']">
+                      (C) Category
+                      </p>
+                      <h2 class="text-3xl text-gray-500  leading-6  md:leading-7 lg:text-3xl lg:w-[200px] lg:leading-[30px]"
+                          [ngClass]="[activeType[i][newIndex] != 'matureTree'? 'opacity-40 text-gray-500 font-semibold': 'text-lg text-[#238D3B] font-black']">
+                        MATURE TREE
+                      </h2>
+                      <div class="hidden md:flex md:flex-row md:flex-wrap md:mt-2.5 lg:mx-2 items-center justify-center w-24 lg:w-36 lg:mt-[40px]"
+                            [ngClass]="[activeType[i][newIndex] != 'matureTree'? 'opacity-40 md:w-32': 'lg:w-72 md:w-44']">
+                        <div *ngFor="let syllabi of sortedSyllabi[4]?.matureTree" class="mx-1"
+                        [ngClass]="[activeType[i][newIndex] != 'matureTree'? 'mx-1': 'mx-3']">
+                          <app-grade-circle
+                            class="md:mr-2.5"
+                            value="{{syllabi.data.code?.slice(syllabi.data.code.lastIndexOf('.')+1)}}"
+                            state={{syllabi.state}}
+                            [ngClass]="[syllabi.state == 'finished'? 'opacity-40 ': '']"
+                            color="{{studentsInfo.at(i).get('assessmentData').get('color').value}}">
+                          </app-grade-circle>
+                        </div>
+                      </div>
+
+                      <h2 *ngIf="activeType[i][newIndex] === 'matureTree'" class="text-sm text-center text-gray-500 w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                        {{ setTypeInfo(filteredSubjects[i][newIndex]?.subject, 'matureTree') }}
+                      </h2>
+
+                      <div *ngIf="false && activeType[i][newIndex] === 'matureTree'">
+                        <h2 *ngFor="let syllabus of sortedSyllabi[4]?.matureTree"  class="text-sm text-center text-gray-500 w-[200px] lg:w-[330px] text-[#238D3B] whitespace-pre-line">
+                            <span *ngIf="syllabus.state == 'current' && syllabus.data"> {{syllabus.data.info}} </span>
+                        </h2>
+                      </div>
+
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <button matStepperNext type="button">
+                <app-slider-controller
+                    [disabled]="isLoading"
+                    [control]="'next'"
+                    [color]="student.get('assessmentData').get('color').value"
+                    (click)="addSyllabusInfo(i, newIndex); handleLessonsHours(i, newIndex); calcMonth(i, newIndex)">
+                </app-slider-controller>
+              </button>
+            </div>
+          </mat-step>
+          <!------------ /step 7 -------------->
+
+          <!-- step 8 -->
+          <mat-step [label]="'Duration Of Classes'">
+            <div class="relative w-full h-full pt-3">
+              <div class="flex flex-row items-center justify-center
+                  -ml-8 md:mt-8">
+                <div class="hidden md:flex md:flex-col items-center justify-center
+                    text-center mt-[-163px] lg:mt-[-47px]">
+                  <img class="w-[105px] lg:w-[135px]" alt="tree" [src]="expectedTimes[i][newIndex]?.current.src"/>
+                  <p *ngIf="false" class="text-sm {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}} lg:text-base">Preparatory Category</p>
+                  <h2 class="text-3xl font-black {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}} lg:text-4xl">
+                    {{expectedTimes[i][newIndex]?.current?.type ?? ''}}
+                  </h2>
+                  <div class="mt-4 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.background}} text-xl py-1 px-4 text-white rounded-[14px]">
+                    {{currentCats[0].day}}
+                  </div>
+                  <div class="hidden invisible lg:block lg:w-[168px] lg:text-base {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}} lg:mt-[26px] lg:leading-4">
+                    Understand the main points of concrete speech or writing on routine matters such as work and school.
+                  </div>
+                </div>
+                <div class="hidden md:block mt-10 md:-mr-20 md:-ml-8 text-[40px]
+                    tracking-[2px] {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}} lg:mt-24">-----------<span class="hidden lg:inline">----</span></div>
+                <div class="flex relative flex-col items-center justify-center
+                    text-center text-3xl md:text-2xl w-[300px] md:w-[340px] lg:mt-14">
+                  <p class="text-gray-500 mb-5">
+                    {{filteredSubjects[i][newIndex]?.subject}} hours per week?
+                  </p>
+                  <div class="text-5xl font-medium pointer {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}" (click)="handleLessonsHours(i, newIndex, 'add'); calcMonth(i, newIndex)">+</div>
+                  <div class="flex justify-center items-center pointer rounded-full
+                      border-2 w-30 h-30 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.border}} text-6xl {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}">
+                   {{(student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value)}}
+                  </div>
+                  <div class="text-5xl	font-medium pointer {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}" (click)="handleLessonsHours(i, newIndex, 'remove'); calcMonth(i, newIndex)">-</div>
+                  <div *ngIf="false" class="text-3xl rounded-[14px] border-solid py-0.5
+                      px-4 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.border}} pointer border-2 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}" >
+                    confirm
+                  </div>
+                  <div *ngIf="currentSelectedSyllabus?.minWeeklyHours && student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value > 0 && student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value < currentSelectedSyllabus.minWeeklyHours"
+                   class="block md:hidden rounded-[6px] border-solid py-2 px-4 pointer bg-red-800 w-[208px] h-20 -right-28" >
+                   <div class="h-0 w-0  border-x-8 mx-auto -mt-5 border-x-transparent border-b-[16px] border-b-red-800"></div>
+                    <div class="font-bold text-base text-white">Minimum {{currentSelectedSyllabus.minWeeklyHours}} hr/ week </div>
+                    <div class="text-xs text-gray-200 leading-none"><span>For the subject, we recommend a minimum of <span class="underline">{{currentSelectedSyllabus.minWeeklyHours}} hours per week</span> in order to keep up with the pace of the syllabus.</span></div>
+                  </div>
+
+                 <div *ngIf="currentSelectedSyllabus?.minWeeklyHours && student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value > 0 && student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value < currentSelectedSyllabus.minWeeklyHours"
+                   class="hidden md:block absolute rounded-[6px] top-10 mt-10 border-solid py-2 px-4 pointer bg-red-800 w-[193px] lg:w[208px] h-20 -right-20 lg:-right-28" >
+                    <div class="font-bold text-base text-white">Minimum {{currentSelectedSyllabus.minWeeklyHours}} hr/ week </div>
+                    <div class="text-xs text-gray-200 leading-none"><span>For the subject, we recommend a minimum of <span class="underline">{{currentSelectedSyllabus.minWeeklyHours}} hours per week</span> in order to keep up with the pace of the syllabus.</span></div>
+                    <div class="h-0 w-0  border-x-8 -ml-8 -mt-4 border-x-transparent border-b-[16px] -rotate-90 border-b-red-800"></div>
+                  </div>
+                </div>
+                <div class="mt-10 ml-[-71px] text-[40px] tracking-[2px] {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.font}}
+                    md:mr-[-17rem] md:ml-[-4.5rem] lg:mt-24">------<span class="hidden md:inline">----------------</span><span class="hidden lg:inline">------</span>
+                </div>
+                <div class="flex flex-col items-center justify-center
+                    text-center mt-[-163px] lg:mt-[-66px]"
+                   >
+                   <div class="h-[149px] lg:h-[192px] flex items-center">
+                    <img class="w-[105px] lg:w-[135px]" alt="tree" [src]="expectedTimes[i][newIndex]?.future[0]?.src ?? ''"/>
+                   </div>
+                  <p *ngIf="false" class="text-sm opacity-40 text-gray-600 lg:text-base">Preparatory Category</p>
+                  <h2 class="text-3xl font-black text-gray-600 opacity-40 lg:text-4xl">
+                    {{expectedTimes[i][newIndex]?.future[0]?.type === 'MATURETREE'? 'MATURE TREE' : expectedTimes[i][newIndex]?.future[0]?.type}}
+                  </h2>
+                  <div *ngIf="student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value > 0" class="text-xl py-1 px-4 mt-4 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.background}} text-white rounded-[14px]">
+                    {{expectedTimes[i][newIndex]?.future[0]?.month ?? ''}}
+                  </div>
+                  <div class="hidden lg:block invisible lg:w-[158px] lg:text-base text-gray-500 lg:mt-[29px] lg:leading-4">Fulfill most communication goals, even on unfamiliar topics.</div>
+                </div>
+                <div class="hidden md:flex flex-col items-center justify-center
+                    text-center mt-[-163px] md:ml-2.5 lg:mt-[-85px]"
+                    *ngIf="expectedTimes[i][newIndex]?.future[1]?.type">
+                  <img class="w-[105px] lg:w-[135px]" alt="tree" [src]="expectedTimes[i][newIndex]?.future[1]?.src ?? ''"/>
+                  <p *ngIf="false" class="text-sm opacity-40 text-gray-600 lg:text-base">Preparatory Category</p>
+                  <h2 class="text-3xl font-black text-gray-600 opacity-40 lg:text-4xl">
+                    {{expectedTimes[i][newIndex]?.future[1]?.type === 'MATURETREE'? 'MATURE TREE' : expectedTimes[i][newIndex]?.future[1]?.type}}
+                  </h2>
+                  <div *ngIf="student.get('assessmentData')?.get('syllabus')?.at(newIndex)?.get('lessonsHoursPerWeek').value > 0" class="text-xl py-1 px-4 mt-4 {{colors[this.studentsInfo.at(i).get('assessmentData').get('color').value]?.background}} text-white rounded-[14px]">
+                    {{expectedTimes[i][newIndex]?.future[1]?.month ?? ''}}
+                  </div>
+                  <div class="hidden invisible lg:block lg:w-[172px] lg:text-base text-gray-500 lg:mt-[26px] lg:leading-4">Grasp implicit, figurative, pragmatic, and idiomatic language</div>
+                </div>
+              </div>
+              <app-slider-controller
+                  [control]="'previous'"
+                  [color]="student.get('assessmentData').get('color').value">
+              </app-slider-controller>
+              <app-slider-controller
+                  [control]="'next'"
+                  [disabled]="isLoading"
+                  [color]="student.get('assessmentData').get('color').value"
+                  (click)="updateStudent(i, 8, student.get('id')?.value); handleAge()">
+              </app-slider-controller>
+            </div>
+          </mat-step>
+          <!-- /step 8 -->
+        </div>
+        </ng-container>
+
+        <!-- step 9 -->
+        <mat-step [label]="'Summary Of Results'">
+            <div class="relative w-full h-full">
+                <h1 class="text-center text-lg text-gray-500 mb-7 md:text-2xl md:mb-10 md:mt-3">Summary of Results</h1>
+                <div class="w-[400px] flex justify-evenly flex-wrap m-auto h-full  md:w-[800px]">
+                    <div class="relative mx-auto flex flex-col items-center w-[180px] justify-items-center "
+                      *ngFor="let student of studentsInfo.controls; let i = index">
+                        <div class="absolute flex items-center justify-center text-center
+                            rounded-full {{colors[this.student.get('assessmentData').get('color').value]?.background}} text-white w-[21px] h-[21px] -top-2 font-bold
+                            md:text-base md:w-[32px] md:h-[32px] md:top-[-14px]">
+                            {{studentAge[i]}}
+                        </div>
+                        <div class="">
+                          <div class="w-[130px] h-[138px] md:w-[163px] md:h-[185px] bg-white
+                          border-2 border-gray-300 {{colors[this.student.get('assessmentData').get('color').value]?.shadow}} shadow-[0px_0px_0px_10px] flex flex-col items-center justify-center">
+                          <app-profile-avatar
+                              imageSrc="{{student.get('avatar').value}}"
+                              sizeClasses="w-[100px] h-[100px] p-0 md:w-[125px] md:h-[125px]">
+                          </app-profile-avatar>
+                          <p class="{{colors[this.student.get('assessmentData').get('color').value]?.font}} text-xl md:text-2xl lg:text-4xl font-['Handlee']">
+                              {{student.get('firstName').value}}
+                          </p>
+                          </div>
+                        </div>
+                        <div class="flex flex-row justify-between mt-4 w-full md:flex-col md:w-auto md:h-[260px]">
+                            <div class="flex flex-col items-center justify-center
+                                md:bg-[url('assets/images/assessment/level-c.svg')] bg-bottom
+                                bg-no-repeat md:h-[200px] bg-contain m-auto"
+                                *ngFor="let syllabi of student.get('assessmentData').get('syllabus')?.controls">
+                                 <div class="{{colors[this.student.get('assessmentData').get('color').value]?.background}} text-white py-1 px-2.5 md:mt-8
+                                    rounded-xl font-bold md:text-3xl w-full text-sm">
+                                    {{syllabi.get('syllabi').value}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+	            <app-slider-controller [control]="'previous'"></app-slider-controller>
+                <button matStepperNext type="button">
+                    <app-slider-controller [control]="'next'"></app-slider-controller>
+                </button>
+            </div>
+        </mat-step>
+        <!-- /step 9 -->
+
+      <div class="relative mx-auto flex flex-col items-center my-3"
+        *ngFor="let student of studentsInfo.controls; let studentIndex = index">
+        <mat-step [label]="'Available Days'">
+            <div class="relative w-full h-full text-gray-500 pt-15">
+              <div class="flex justify-evenly flex-wrap m-auto w-[180px]
+                    h-[300px] md:w-[800px]">
+              <div class="relative mx-auto flex flex-col items-center w-[180px] my-3"
+              *ngFor="let student of studentsInfo.controls; let i = index"
+              [ngClass]="[i > studentIndex? 'opacity-40': '']">
+                <div class="absolute flex items-center justify-center text-center z-20
+                    rounded-full {{colors[this.student.get('assessmentData').get('color').value]?.background}} text-white w-[21px] h-[21px] -top-2 font-bold md:text-base md:w-[32px] md:h-[32px] md:top-[-14px]">
+                    {{studentAge[i]}}
+                </div>
+                <div class="{{colors[this.student.get('assessmentData').get('color').value]?.border}} border-8">
+                  <div class="w-[130px] h-[138px] md:w-[163px] md:h-[185px] bg-white
+                  border-2 border-gray-300 relative flex flex-col items-center justify-center">
+                    <app-profile-avatar
+                        imageSrc="{{student.get('avatar').value}}"
+                        sizeClasses="w-[100px] h-[100px] p-0 md:w-[125px] md:h-[125px]">
+                    </app-profile-avatar>
+                    <p class="{{colors[this.student.get('assessmentData').get('color').value]?.font}} text-xl md:text-2xl lg:text-4xl font-['Handlee']">
+                        {{student.get('firstName').value}}
+                    </p>
+                    <div *ngIf="studentIndex > i"
+                      class="w-[130px] h-[138px] md:w-[163px] md:h-[185px] absolute top-0 left-0 {{colors[student.get('assessmentData').get('color').value]?.background}} bg-opacity-40 flex justify-center items-center pb-3">
+                      <!-- <img class="w-24  " alt="check" src="/assets/images/assessment/checked.svg"/> -->
+                      <div class="w-24 h-24 rounded-full {{colors[this.student.get('assessmentData').get('color').value]?.background}} flex justify-center items-center">
+                        <mat-icon [svgIcon]="'heroicons_solid:check'" class="text-white w-14 h-14"></mat-icon>
+                      </div>
+                    </div>
+                </div>
+                </div>
+              </div>
+              </div>
+              <h1 class="text-center text-lg md:text-xl lg:text-3xl">What day(s) is {{student.get('firstName').value}} available?</h1>
+              <p *ngIf="false" class="text-center text-[10px] font-bold md:text-sm lg:text-base">Choose Days of the Week</p>
+                <div class="h-[200px] flex items-center justify-center">
+                    <div class="flex flex-row flex-wrap justify-center items-center
+                        text-center w-[500px] md:w-auto">
+                        <div *ngFor="let day of ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']"
+                            class ="relative pointer font-bold border-2  text-3xl rounded-[12px]
+                            py-2.5 px-6 mr-3 mb-3 lg:text-4xl" (click)="handleAvailableDays(day, studentIndex)"
+                            [ngClass]="[this.studentsInfo.value[studentIndex]?.assessmentData.availableDays?.hasOwnProperty(day) ? colors[this.studentsInfo.at(studentIndex).get('assessmentData').get('color').value]?.border : '']"
+                            >
+                            {{day}}
+                            <div *ngIf="this.studentsInfo.value[studentIndex]?.assessmentData.availableDays?.hasOwnProperty(day)" class="absolute left-[40%] w-6 h-6  rounded-full {{colors[this.student.get('assessmentData').get('color').value]?.background}} flex justify-center items-center">
+                              <mat-icon [svgIcon]="'heroicons_solid:check'"
+                              class="text-white"></mat-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <app-slider-controller [control]="'previous'"></app-slider-controller>
+                <app-slider-controller [control]="'next'"
+                [disabled]="isLoading"
+                (click)="updateStudent(studentIndex, 12, student.get('id')?.value)"
+                [color]="student.get('assessmentData').get('color').value">
+                </app-slider-controller>
+            </div>
+        </mat-step>
+        <!-- /step 12 -->
+        <!-- step 13 -->
+        <mat-step [label]="'Available Times'">
+            <div class="relative w-full h-full text-gray-500">
+
+                <div class="w-full text-gray-500 mb-5 flex flex-col justify-center items-center">
+                  <mat-form-field appearance="fill" class="mt-2 md:mt-3 text-center m-auto w-50">
+                  <mat-label class="text-center text-lg md:text-xl lg:text-xl mb-3">Tentative start date </mat-label>
+                  <!-- {{this.studentsInfo.value[studentIndex].assessmentData.startDate}} -->
+                    <input matInput [matDatepicker]="picker" autocomplete="off" (dateInput)="setStartDate($event, studentIndex)" [value]="studentsInfo.value[studentIndex].assessmentData.startDate">
+                    <mat-datepicker-toggle matSuffix [for]="picker" class="">
+                    </mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                  <!-- <mat-error *ngIf="lastStepVal && startDateTouched"> *Tentative start date must be one of the available days</mat-error> -->
+                </div>
+
+                <h1 class="text-center text-lg md:text-xl lg:text-3xl mt-3 mb-4">What time is {{student.get('firstName').value}} available?</h1>
+                <p *ngIf="false" class="text-center text-[10px] font-bold md:text-sm lg:text-base">Choose the time of availability {{studentsInfo.controls.length}}</p>
+                <app-lessons-timetable
+                [selectedDays]="this.studentsInfo.value[studentIndex].assessmentData.availableDays"
+                [color]="student.get('assessmentData').get('color').value"
+                (selectedTimes) = "addStudentData('availableDays', $event, studentIndex)">
+                </app-lessons-timetable>
+
+                <app-slider-controller [control]="'previous'">
+                </app-slider-controller>
+
+                <app-slider-controller [control]="'next'"
+                [disabled]="isLoading"
+                *ngIf="studentsInfo.controls.length != studentIndex-1"
+                (click)="updateStudent(studentIndex, 13, student.get('id')?.value)"
+                [color]="student.get('assessmentData').get('color').value">
+                </app-slider-controller>
+
+                <!-- <ng-container *ngIf="!lastStepVal; else disabledButton">
+                  <app-slider-controller [control]="'next'"
+                  *ngIf="studentsInfo.controls.length == studentIndex+1"
+                  (click)="updateStudent(studentIndex, 13, student.get('id')?.value);"
+                  [color]="student.get('assessmentData').get('color').value">
+                  </app-slider-controller>
+                </ng-container> -->
+
+                <ng-container>
+                  <app-slider-controller [control]="'next'"
+                  [disabled]="isLoading"
+                  *ngIf="studentsInfo.controls.length == studentIndex+1"
+                  (click)="updateStudent(studentIndex, 13, student.get('id')?.value);"
+                  [color]="student.get('assessmentData').get('color').value">
+                  </app-slider-controller>
+                </ng-container>
+                <!-- <ng-template #disabledButton>
+                  <app-slider-controller [control]="'next'"
+                  *ngIf="studentsInfo.controls.length == studentIndex+1"
+                  [color]="student.get('assessmentData').get('color').value">
+                  </app-slider-controller>
+                </ng-template> -->
+            </div>
+        </mat-step>
+      </div>
+      <mat-step [label]="'Choose Plan'">
+        <div class="relative w-full h-full">
+            <h1 class="text-2xl	text-center mb-10 mt-3 text-gray-500">
+                Choose a plan
+            </h1>
+            <div class="grid grid-cols-2 mx-auto w-[380px] gap-6
+                md:grid-cols-4 md:w-[840px] lg:w-[1130px]">
+                <div
+                (click)="handleLessonsPlan('Elite')"
+                class="pointer w-[170px] h-[200px] mx-auto rounded-2xl   md:w-[200px] md:h-[400px] lg:w-[268px] lg:h-[381] hover:shadow-[0px_0px_0px_10px] hover:shadow-sky-100 hover:scale-y-110 md:hover:scale-y-105"
+                [ngClass]="{'shadow-[0px_0px_0px_10px] shadow-sky-100 scale-y-110 md:scale-y-105': this.studentsInfo.value[0].assessmentData.plan == 'Elite'}">
+                    <div class="text-sm	text-center font-bold bg-blue-600
+                        rounded-t-xl py-1.5 text-white tracking-wider lg:tracking-[6px]">
+                        BEST EXPERIENCE
+                    </div>
+                    <div class="flex flex-col items-center justify-center
+                        h-[85%] bg-sky-50 rounded-b-xl text-black md:h-[370px]">
+                        <div class="text-center md:mb-6">
+                            <p class="text-3xl font-bold md:text-4xl">Elite</p>
+                            <p class="text-3xl md:text-4xl">${{planAmount['Elite']}}<span class="text-xl md:hidden">/hr</span> <span class="hidden md:inline md:text-2xl">/hour</span></p>
+                        </div>
+                        <div class="hidden md:block md:text-center md:text-sm md:font-bold md:leading-3">
+                            <p class="underline ">Top 5% Rated Teacher</p><br>
+                            <p class="underline">Mailed Certificate & Trophies</p><br>
+                            <p>Dedicated Academic Coach</p> <br>
+                            <p><span class="underline">Quarterly</span> Reports & Coaching</p><br>
+                            <p>Direct Chat with Teacher and Coach</p><br>
+                            <p>Full Dashboard & E-Syllabus Access</p><br>
+                            <p><span class="underline">3 Cancellations,</span> Unlimited Rescheduling</p>
+                        </div>
+                    </div>
+                </div>
+                <div
+                (click)="handleLessonsPlan('Pro')"
+                class="pointer w-[170px] h-[200px] mx-auto rounded-2xl lg:w-[268px] lg:h-[381] md:h-[400px] md:w-[200px]
+                hover:shadow-[0px_0px_0px_10px] hover:shadow-red-100 hover:scale-y-110
+                md:hover:scale-y-105"
+                [ngClass]="{'shadow-[0px_0px_0px_10px] shadow-red-100 scale-y-110 md:scale-y-105': this.studentsInfo.value[0].assessmentData.plan == 'Pro'}">
+                    <div class="text-sm	text-center font-bold bg-red-800
+                        rounded-t-xl py-1.5 text-white tracking-wider lg:tracking-[6px]">
+                        BEST VALUE
+                    </div>
+                    <div class="flex flex-col items-center justify-center
+                        h-[85%] bg-yellow-100 rounded-b-xl text-black md:h-[370px]">
+                        <div class="text-center md:mb-6">
+                            <p class="text-3xl font-bold md:text-4xl">Pro</p>
+                            <p class="text-3xl md:text-4xl">${{planAmount['Pro']}}<span class="text-xl md:hidden">/hr</span> <span class="hidden md:inline md:text-2xl">/hour</span></p>
+                        </div>
+                        <div class="hidden md:block md:text-center md:text-sm md:font-bold md:leading-3">
+                            <p>Institutionally Certified Teacher</p><br>
+                            <p>E-Certificate</p><br>
+                            <p>Dedicated Academic Coach</p><br>
+                            <p>Biannual Reports & Coaching</p><br>
+                            <p>Direct Chat with Teacher and Coach</p><br>
+                            <p>Full Dashboard & E-Syllabus Access</p><br>
+                            <p>1 Cancellation, 4 Rescheduling</p>
+                        </div>
+                    </div>
+                </div>
+                <div
+                (click)="handleLessonsPlan('Essentials')"
+                class="pointer w-[170px] h-[200px] border-2 rounded-2xl border-gray-400 flex flex-col items-center justify-center text-center text-gray-500 mx-auto md:w-[200px] md:h-[400px]  lg:w-[268px] lg:h-[381] hover:scale-y-110 md:hover:scale-y-105 hover:shadow-[0px_0px_0px_10px] hover:shadow-gray-100"
+                [ngClass]="{'scale-y-110 md:scale-y-105 shadow-[0px_0px_0px_10px] shadow-gray-100': this.studentsInfo.value[0].assessmentData.plan == 'Essentials'}">
+                    <div class="md:mb-10 md:-mt-10">
+                        <p class="text-3xl font-bold md:text-4xl">Essentials</p>
+                        <p class="text-3xl md:text-4xl">${{planAmount['Essentials']}}<span class="text-xl md:hidden">/hr</span> <span class="hidden md:inline md:text-2xl">/hour</span></p>
+                    </div>
+                    <div class="hidden md:block md:text-center md:text-sm md:font-bold md:leading-3">
+                        <p>Native Arabic Teacher</p><br>
+                        <p>E-Certificate</p><br>
+                        <p>Direct Chat with Teacher</p><br>
+                        <p>2 Rescheduling</p>
+                    </div>
+                </div>
+                <div
+                (click)="handleLessonsPlan('Simple')"
+                class="pointer w-[170px] h-[200px] border-2 rounded-2xl border-gray-400 flex flex-col items-center justify-center text-center text-gray-500 mx-auto md:w-[200px] md:h-[400px] lg:w-[268px] lg:h-[381] hover:scale-y-110 md:hover:scale-y-105 hover:shadow-[0px_0px_0px_10px] hover:shadow-gray-100"
+                [ngClass]="{'scale-y-110 md:scale-y-105 shadow-[0px_0px_0px_10px] shadow-gray-100': this.studentsInfo.value[0].assessmentData.plan == 'Simple'}">
+
+                    <div class="md:mb-10 md:mt-[-105px]">
+                        <p class="text-3xl font-bold md:text-4xl">Simple</p>
+                        <p class="text-3xl md:text-4xl">${{planAmount['Simple']}}<span class="text-xl md:hidden">/hr</span> <span class="hidden md:inline md:text-2xl">/hour</span></p>
+                    </div>
+                    <div class="hidden md:block md:text-center md:text-sm md:font-bold md:leading-3">
+                        <p>Native Arabic Teacher</p><br>
+                    </div>
+                </div>
+            </div>
+            <app-slider-controller [control]="'previous'"></app-slider-controller>
+            <app-slider-controller [disabled]="isLoading" [control]="'next'" (click)="defaultSessionsDuration()"></app-slider-controller>
+        </div>
+    </mat-step>
+    <!-- /step 10 -->
+    <!-- step 11 -->
+
+    <mat-step [label]="'Sessions Count'">
+        <div class="relative w-full h-full">
+            <h1 class="text-center text-lg text-gray-500 mb-7 md:text-2xl mb-8 mt-3">Choose number of lessons for {{studentsInfo.controls?.length > 1 ? 'each student' : 'student'}}</h1>
+            <div class="scrollbar-hidden pt-2.5 mx-auto w-[500px]
+                h-[70vh] md:w-[800px] lg:w-[930px] flex justify-evenly flex-wrap m-auto">
+               <div class="relative mx-auto flex flex-col items-center w-[200px] mt-3"
+                  *ngFor="let student of studentsInfo.controls; let i = index">
+                    <div class="absolute flex items-center justify-center text-center
+                        rounded-full {{colors[this.student.get('assessmentData').get('color').value]?.background}} text-white w-[21px] h-[21px] -top-2 font-bold md:text-base md:w-[32px] md:h-[32px] md:top-[-14px]">
+                        {{studentAge[i]}}
+                    </div>
+                    <div class="{{colors[this.student.get('assessmentData').get('color').value]?.border}} border-8">
+                      <div class="w-[130px] h-[138px] md:w-[163px] md:h-[185px] bg-white
+                        border-2 border-gray-300 {{colors[this.student.get('assessmentData').get('color').value]?.shadow}} shadow-[0px_0px_0px_10px] flex flex-col items-center justify-center">
+                        <app-profile-avatar
+                            imageSrc="{{student.get('avatar').value}}"
+                            sizeClasses="w-[100px] h-[100px] p-0 md:w-[125px] md:h-[125px]">
+                        </app-profile-avatar>
+                        <p class="{{colors[this.student.get('assessmentData').get('color').value]?.font}} text-xl md:text-2xl lg:text-4xl font-['Handlee']">
+                            {{student.get('firstName').value}}
+                        </p>
+                    </div>
+                    </div>
+                    <div class="grid grid-cols-3 text-center mt-3 text-gray-500">
+                        <div class="text-[11px] text-gray-400 font-bold">Syllabus</div>
+                        <div class="text-[11px] text-gray-400 font-bold">Sessions</div>
+                        <div class="text-[11px] text-gray-400 font-bold">Duration</div>
+                        <div class="grid grid-rows-3 text-center ">
+                          <div *ngFor="let syllabi of student.get('assessmentData').get('syllabus')?.controls
+                          let syllabiIndex = index">
+                            <div class="grid grid-cols-3 gap-y-2 w-[200px]">
+                              <div class="text-base m-auto">
+                                {{syllabi.get('syllabi').value}}
+                              </div>
+                              <div class="flex flex-row justify-between items-center text-[20px] w-10 m-auto">
+                                  <div class="pointer {{colors[this.student.get('assessmentData').get('color').value]?.font}}" (click)="sessionsPerWeek('remove', i, syllabi, syllabiIndex)" >-</div>
+                                  <div>
+                                    {{(student.get('assessmentData')?.get('syllabus')?.at(syllabiIndex)?.get('sessionsPerWeek')?.value)? student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsPerWeek').value: 0}}
+                                  </div>
+                                  <div class="pointer {{colors[this.student.get('assessmentData').get('color').value]?.font}}" (click)="sessionsPerWeek('add', i, syllabi, syllabiIndex)">+</div>
+                              </div>
+                              <div class="flex flex-row justify-between items-center
+                                  w-[50px] mx-auto text-center hover:">
+                                  <div class="pointer text-[20px] {{colors[this.student.get('assessmentData').get('color').value]?.font}} " (click)="sessionsDuration('remove', i, syllabiIndex); updateLessonsHours(i, syllabiIndex); updateStudent(i, 10, student.get('id')?.value, 'sessions')">-</div>
+                                      <div class="text-[20px]">
+                                      {{(student.get('assessmentData')?.get('syllabus')?.at(syllabiIndex)?.get('sessionsDuration')?.value)? student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsDuration').value: 0}}
+                                  </div>
+                                  <div class="pointer text-[20px] {{colors[this.student.get('assessmentData').get('color').value]?.font}}" (click)="sessionsDuration('add', i, syllabiIndex); updateLessonsHours(i, syllabiIndex); updateStudent(i, 10, student.get('id')?.value, 'sessions')">+</div>
+
+                                <div *ngIf="student.get('assessmentData')?.get('syllabus')?.at(syllabiIndex)?.get('sessionsPerWeek')?.value && getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours && getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours > (student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsDuration').value * student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsPerWeek').value / 60)"
+                                    class="flex pointer text-[20px] ml-4 {{colors[this.student.get('assessmentData').get('color').value]?.font}} font-bold">
+
+                                    <mat-icon (mouseover)="showSyllabusHours = true; studentIndex = i; studentSyllabusIndex = syllabiIndex" (mouseleave)="showSyllabusHours = false; studentIndex = null; studentSyllabusIndex = null" class="text-warn" svgIcon="heroicons_solid:question-mark-circle"></mat-icon>
+
+                                    <div *ngIf="showSyllabusHours && studentIndex == i && studentSyllabusIndex == syllabiIndex" class="absolute rounded-[6px] mt-9 border-solid py-2 px-4 pointer bg-red-800 w-[193px] lg:w[208px] h-20 -right-28 z-999" >
+                                        <div class="h-0 w-0  border-x-8 mx-auto -mt-5 border-x-transparent border-b-[16px] border-b-red-800"></div>
+                                        <div class="font-bold text-base text-white">Minimum {{getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours}} hr/ week </div>
+                                        <div class="text-xs text-gray-200 leading-none"><span>For the subject, we recommend a minimum of <span class="underline">{{getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours}} hours per week</span> in order to keep up with the pace of the syllabus.</span></div>
+                                    </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div *ngIf="false && getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours > (student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsDuration').value * student.get('assessmentData')?.get('syllabus').at(syllabiIndex)?.get('sessionsPerWeek').value / 60)" class="py-1 pointer text-red-800 w-[220px] font-medium leading-4" >
+                               <span>We recommend a minimum of {{getStudentSyllabus(syllabi.get('syllabi').value)?.minWeeklyHours}} hours per week in order to keep up with the pace of this subject.</span>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                    <div *ngIf="false" class="flex items-cener justify-center">
+                        <button class="w-2 sm:w-4 md:w-5 lg:w-6">
+                          <svg xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 512 512">
+                              <path fill="#8A8A8A"
+                                  d="M256 512c141.4 0 256-114.6 256-256S397.4 0
+                                    256 0S0 114.6 0 256S114.6 512 256 512zM232
+                                    344V280H168c-13.3 0-24-10.7-24-24s10.7-24
+                                    24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24
+                                    24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24
+                                    24H280v64c0 13.3-10.7 24-24
+                                    24s-24-10.7-24-24z" />
+                          </svg>
+                      </button>
+                    </div>
+                </div>
+                <div class="h-[160px] col-span-2 md:col-span-4 md:h-[80px]"></div>
+            </div>
+            <div class="flex flex-col absolute justify-center items-center
+                py-5 bottom-[-1px] bg-[#ffffffcc] w-full md:flex-row"
+                *ngIf="this.studentsInfo.value[0].assessmentData.plan">
+                <div class="flex flex-row text-gray-500 mb-8 md:justify-center md:items-center md:mb-0 md:mr-5">
+                    <!-- <div class="text-sm font-bold w-[100px]">Total Hours: </div> -->
+                    <div class="text-sm font-bold text-center mr-3 w-[50px]">Monthly Hours</div>
+                    <div class="text-[32px] text-black mr-20">{{totalLessonsHour}}</div>
+                    <div *ngIf="false" class="text-sm w-[50px] text-right font-bold">Pricing Plan</div>
+                    <div class="text-[21px] bg-orange-800 text-white font-bold
+                        rounded-xl py-2 px-5 flex items-center">
+                        {{studentsInfo.at(0).get('assessmentData').get('plan')?.value}}&nbsp;
+                        <span>${{this.planAmount[this.studentsInfo.value[0].assessmentData.plan]}}</span>
+                    </div>
+                </div>
+                <div class="flex flex-row text-gray-500 md:justify-center md:items-center">
+                    <div class="text-sm w-[100px] font-bold  text-right lg:ml-8">Monthly Amount</div>
+                    <div class="text-[32px] text-black font-bold mr-[50px] ml-3">${{invoiceAmount}}</div>
+                    <div class="pointer text-[20px] bg-orange-800 text-white font-bold
+                        py-2.5 px-[42px] rounded-2xl md:tracking-[5px] lg:ml-11" *ngIf="false">CONFIRM</div>
+                </div>
+            </div>
+          <app-slider-controller [control]="'previous'"></app-slider-controller>
+          <button matStepperNext type="button">
+            <app-slider-controller [disabled]="isLoading" [control]="'next'"></app-slider-controller>    
+          </button>
+        </div>
+    </mat-step>
+
+    <!--  client profile    -->
+      <mat-step>
+        <h1 class="text-center font-normal text-slate-500
+            text-2xl lg:text-3xl my-3 md:mb-8">
+	      Client Profile
+	    </h1>
+        <div class="w-full justify-center items-center text-center
+            relative">
+            <ng-container *ngIf="clients">
+              <app-client-profile
+              [client]="client"
+              [flag]="flag"
+              (modifiedClient)="updateClient($event)">
+              </app-client-profile>
+            </ng-container>
+            <app-slider-controller control='previous'>
+            </app-slider-controller>
+            <app-slider-controller control='next' [disabled]="(clientForm && clientForm?.invalid) || isLoading" (click)="(clientForm && clientForm?.valid) ? reportClientEmail() : '' ">
+            </app-slider-controller>
+        </div>
+        <div class="mt-10 h-6 flex flex-auto w-full justify-center">
+                <mat-spinner  *ngIf="isLoading" diameter="24" class="spinner text-primary"></mat-spinner>
+            </div>
+      </mat-step>
+      <!--  /client profile    -->
+        <!-- /step 13 -->
+        <!-- step 14 -->
+        <mat-step>
+            <div class="relative w-full h-full text-gray-500 my-3">
+                <div class="flex flex-col justify-center items-center text-center">
+                    <img class="h-[170px] mb-3" alt="" src="assets/images/assessment/parents.svg"/>
+                    <p class="text-base text-gray-500 w-[420px] md:text-2xl md:w-[730px] my-3">
+                        You just joined a dedicated community of Quran and Arabic learners. You can expect the following:
+                    </p>
+                    <div class="flex flex-row justify-center items-center text-center text-[11px] md:text-base">
+                        <div class=" mt-3 md:w-[187px]">
+                            <img class="mx-auto w-[121px]" alt="" src="assets/images/assessment/envelope.svg"/>
+                            <p class="text-orange-800 mt-[-18px] font-bold w-[121px] md:w-[187px] md:mt-3">
+                                1. Assesment Report & Survey
+                            </p>
+                        </div>
+
+                        <img class="h-[24px] w-[70px] md:w-[80px]" alt="" src="assets/images/assessment/right-arrow.svg"/>
+
+                        <div class="md:w-[187px]">
+                            <img class="mx-auto w-[121px]"  alt="" src="assets/images/assessment/calendar.svg"/>
+                            <p class="text-orange-800 mt-[-18px] font-bold w-[121px] md:w-[187px] md:mt-3">
+                                2. Registration Confirmation & Scehdule
+                            </p>
+                        </div>
+
+                        <img class="h-[24px] w-[70px] md:w-[80px]" alt="" src="assets/images/assessment/right-arrow.svg"/>
+
+                        <div class="md:w-[187px]">
+                            <img class="mx-auto w-[121px]" alt="" src="assets/images/assessment/book.svg"/>
+                            <p class="text-orange-800 mt-[-18px] font-bold w-[121px] md:w-[146px] md:mx-auto md:mt-3">
+                                3. Google Chat Invitation
+                            </p>
+                        </div>
+
+                        <img class="h-[24px] w-[70px] md:w-[80px]" alt="" src="assets/images/assessment/right-arrow.svg"/>
+
+                        <div class="md:w-[187px]">
+                            <img class="mx-auto w-[121px]" alt="" src="assets/images/assessment/calendar.svg"/>
+                            <p class="text-orange-800 mt-[-18px] font-bold w-[121px] md:w-[146px] md:mx-auto md:mt-3">
+                                4. Class Reminder & Zoom Link
+                            </p>
+                        </div>
+                    </div>
+                    <button mat-button *ngIf="false"
+                        class="bg-orange-800 text-white py-[15px] px-[50px] rounded-[14px] mt-3.5 md:text-xl md:font-bold">
+                        Log-in to your dashboard
+                    </button>
+                    <div LottiePlayer [fileName]="'assessment/popper-right'"
+                    class="w-[250px] h-[283px] mx-auto absolute top-[-56px] right-[-87px] md:right-[50px]"></div>
+                <div LottiePlayer [fileName]="'assessment/popper-right'"
+                    class="w-[250px] h-[283px] mx-auto absolute top-[-56px] left-[-87px] -scale-x-100 md:left-[50px]"></div>
+                </div>
+                <app-slider-controller *ngIf="false"
+                [control]="'previous'"
+                [disabled]="true">
+                </app-slider-controller>
+                <app-slider-controller [control]="'next'" *ngIf="false"></app-slider-controller>
+            </div>
+        </mat-step>
+
+      <mat-step *ngIf="false">
+        <div class="flex flex-col flex-wrap flex-auto w-full items-center justify-start relative px-0 md:px-10 -mt-10">
+            <div class="flex flex-auto w-full items-start justify-start py-10">
+                <div class="cursor-pointer mx-1 w-30 h-30 sm:mx-2 sm:py-1">
+                    <img src="assets/images/logo/logo-small.svg">
+                </div>
+
+                <div class="cursor-pointer mx-auto mt-5">
+                    <span class="text-7xl font-bold text-red-800">What is Next?</span>
+                </div>
+            </div>
+            <div class="relative w-full h-full py-20 px-5 md:px-10">
+                <div class="flex flex-row items-center justify-center md:mt-8">
+                    <div class="w-20 border-t-2 border-gray-300"></div>
+                    <div class="flex items-center relative">
+                        <div class="flex justify-center items-center pointer rounded-full border-2 w-12 h-12 text-3xl text-white bg-orange-900 font-bold">
+                            1
+                        </div>
+                        <div class="absolute bottom-0 -ml-16 text-center mb-16 w-48 font-semibold text-lg md:text-2xl text-gray-500">Assesment Report & Survey</div>
+                    </div>
+                    <div class="flex-auto border-t-2 border-gray-300"></div>
+                    <div class="flex items-center text-white relative">
+                        <div class="flex justify-center items-center pointer rounded-full border-2 w-12 h-12 text-3xl text-white bg-orange-900 font-bold">
+                           2
+                        </div>
+                        <div class="absolute top-0 -ml-24 text-center mt-16 w-[17rem] font-semibold text-lg md:text-2xl text-gray-500">Registration Confirmation & Scehdule</div>
+                    </div>
+                    <div class="flex-auto border-t-2 border-gray-300"></div>
+                    <div class="flex items-center text-gray-500 relative">
+                        <div class="flex justify-center items-center pointer rounded-full border-2 w-12 h-12 text-3xl text-white bg-orange-900 font-bold">
+                           3
+                        </div>
+                        <div class="absolute bottom-0 -ml-24 text-center mb-16 w-60 font-semibold text-lg md:text-2xl text-gray-500">Google Chat Invitation</div>
+                    </div>
+                    <div class="flex-auto border-t-2 border-gray-300"></div>
+                    <div class="flex items-center text-gray-500 relative">
+                        <div class="flex justify-center items-center pointer rounded-full border-2 w-12 h-12 text-3xl text-white bg-orange-900 font-bold">
+                           4
+                        </div>
+                        <div class="absolute top-0 -ml-16 text-center mt-16 w-44 font-semibold text-lg md:text-2xl text-gray-500"> Class Reminder & Zoom Link</div>
+                    </div>
+                    <div class="w-20 border-t-2 border-gray-300"></div>
+                    <div class="flex items-center text-gray-500 relative">
+                        <div class="h-0 w-0 border-x-8 border-x-transparent border-b-[16px] rotate-90 border-b-gray-300"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div LottiePlayer [fileName]="'assessment/popper-right'" class="w-[220px] h-[240px] mx-auto absolute top-1/3 right-[-87px] md:right-[10px]"></div>
+        <div LottiePlayer [fileName]="'assessment/popper-right'" class="w-[220px] h-[240px] mx-auto absolute top-1/3 left-[-87px] -scale-x-100 md:left-[10px]"></div>
+      </mat-step>
+
+        <!-- /step 14 -->
+        <!-- step 15 -->
+        <mat-step>
+            <div class="relative w-full h-full text-gray-500">
+                <h1 class="text-center text-3xl mb-3">
+                    Your Tailored Schedule
+                </h1>
+                <div class="scrollbar-hidden h-[390px] flex flex-col
+                    items-center">
+                    <div *ngFor="let i of ['MONDAY', 'WENSDAY']">
+                        <h2 class="text-center font-bold text-2xl
+                            text-black my-4">{{ i }}</h2>
+                        <div class="flex flex-col items-center
+                            justify-center">
+                            <div *ngFor="let student of [1,2,3,4]"
+                                class="relative border-[1px] border-gray-400 rounded-lg
+                                w-[351px] flex flex-row justify-between
+                                py-2 px-6 mb-3">
+                                <app-profile-avatar
+                                    sizeClasses="w-[77px] h-[77px] p-0"
+                                    imageSrc="assets/images/assessment/avatars/davatar-man-3.svg">
+                                </app-profile-avatar>
+                                <div class="flex flex-col text-right">
+                                    <p class="text-sm text-gray-500">30 min Quran</p>
+                                    <p class="text-sm text-green-500">Lesson for Abdulraheem</p>
+                                    <p class="text-[27px] font-bold
+                                        text-black">01:30PM</p>
+                                    <p class="text-lg text-orange-500 font-bold">
+                                        Teacher: Farag Samir</p>
+                                </div>
+                                <div class="absolute flex flex-row w-full h-full
+                                    -ml-6 -mt-2 justify-center bg-[#ffffffcc]">
+                                    <div class="flex flex-col items-center justify-center text-center">
+                                        <button class="bg-gray-300 w-[42px] h-[42px] rounded
+                                            hover:bg-orange-800">
+                                            <mat-icon class="text-white" svgIcon="close"></mat-icon>
+                                        </button>
+                                        <p class="text-[8px] hover:text-orange-800">Cancel</p>
+                                        <p class="text-[8px] w-[75px]">
+                                            Only Available for Pro & Elite Plans <br>
+                                            <span class="underline">Upgrade Now</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="flex flex-col items-center justify-center
+                                        text-center mx-5">
+                                        <button class="bg-gray-300 w-[42px] h-[42px] rounded
+                                            hover:bg-amber-500">
+                                            <mat-icon class="text-white"
+                                                svgIcon="edit_calendar"></mat-icon>
+                                        </button>
+                                        <p class="text-[8px] font-bold hover:text-amber-500">
+                                            Reschedule</p>
+                                        <p class="text-[8px] w-[75px]">
+                                            Only Available for Pro & Elite Plans <br>
+                                            <span class="underline">Upgrade Now</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="flex flex-col justify-center items-center mt-[-17px]">
+                                        <button class="flex flex-row text-white items-center
+                                            justify-center bg-blue-600 rounded-lg w-[112px] h-[54px]
+                                            mb-1.5">
+                                            <p class="text-[10px] font-bold w-10 mr-3 text-right">
+                                                Join Lesson</p>
+                                            <mat-icon class="text-white text-[10px] -rotate-90"
+                                                svgIcon="system_update_alt"></mat-icon>
+                                        </button>
+                                        <p class="text-[8px]">Lesson Starts in 5 mins</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <app-slider-controller [control]="'previous'"></app-slider-controller>
+                <app-slider-controller [disabled]="isLoading" [control]="'next'"></app-slider-controller>
+            </div>
+        </mat-step>
+        <!-- /step 15 -->
+        <!-- step 16 -->
+        <mat-step>
+            <div class="relative w-full h-full text-gray-500">
+                <h1 class="text-center text-3xl mb-3">
+                    Meet your teachers
+                </h1>
+                <div class="grid grid-cols-2 gap-x-16 mx-auto w-[480px] pl-2
+                    md:grid-cols-3 md:w-[700px] md:gap-x-0 md:mt-6">
+                    <div class="w-[240px] h-[285px] border-4 border-orange-800
+                        relative shadow-[0px_0px_0px_10px] shadow-red-100
+                        row-span-2 flex flex-col items-center md:order-2">
+                        <div class="w-16 h-16 rounded-full border-2 bg-white
+                            border-orange-800 absolute right-[15px] top-[30px]"></div>
+                        <div class="w-[168px] h-[168px] shadow-[0px_0px_0px_6px]
+                            shadow-red-300 rounded-full mt-8"></div>
+                        <div class="text-[22px] font-bold text-orange-800
+                            text-center leading-6 mt-2.5">
+                            Sheikh<br> Muhammad Usuf</div>
+                    </div>
+                    <div class="relative bg-slate-100 rounded-2xl
+                        text-center w-[190px] h-[160px] py-2 text-zinc-600 md:order-1
+                        md:w-[290px] md:ml-[-89px]">
+                        <p class="text-lg w-[184px] mx-auto md:text-xl md:w-[258px]">
+                            I teach Quran and Islamic Studies. For the past five years, I have taught students all over the world, all ages and levels.
+                        </p>
+                        <div class="absolute border-solid top-5 -left-4
+                            border-b-slate-100 border-l-white border-b-[18px] border-l-[18px]
+                            md:hidden"></div>
+                        <div class="hidden md:inline-block md:absolute md:border-solid
+                            md:-right-4 md:bottom-11 border-b-slate-100 border-r-white
+                            border-b-[18px] border-r-[18px]"></div>
+                    </div>
+                    <div class="flex flex-col md:order-3 md:ml-12 md:mt-4">
+                        <p class="font-bold text-base text-zinc-500 flex flex-row
+                            mb-2.5 items-center">
+                            <mat-icon class="mr-1"
+                                svgIcon="public"></mat-icon>
+                            Egyptian
+                        </p>
+                        <p class="font-bold text-base text-zinc-500 flex flex-row
+                            items-center mb-2.5">
+                            <mat-icon class="mr-1"
+                                svgIcon="school"></mat-icon>
+                            Azhar Graduate
+                        </p>
+                        <p class="font-bold text-base text-zinc-500 flex flex-row
+                            items-center">
+                            <mat-icon class="mr-1"
+                                svgIcon="date_range"></mat-icon>
+                            24 Years old
+                        </p>
+                    </div>
+                </div>
+                <div class="text-center text-gray-500 text-lg mt-8">Quran Teacher for</div>
+                <div class="flex flex-row justify-center text-[22px] mt-2.5">
+                    <p class="text-green-500 font-['Handlee']">
+                        Abdul-Raheem&nbsp;
+                    </p>
+                    <p class="text-blue-500 font-['Handlee']"> & Ibrahim</p>
+                </div>
+                <app-slider-controller [control]="'previous'"></app-slider-controller>
+                <app-slider-controller [disabled]="isLoading" [control]="'next'"></app-slider-controller>
+            </div>
+        </mat-step>
+        <!-- /step 16 -->
+        <mat-step>
+            <div class="relative w-full h-full text-gray-500">
+                <div class="mx-auto relative max-w-[600px] md:max-w-[800px]">
+                    <div class="flex flex-col justify-center items-center">
+                    <img class="h-[131px]" alt="" src="assets/images/assessment/parents.svg"/>
+                    <p  class="text-md text-gray-400">You just joined a dedicated community of Quran and Arabic learners.</p>
+                    </div>
+                    <div class="flex justify-around w-[426px] mx-auto">
+                    <div *ngFor="let i of [1,2,3,4]" class="flex flex-col items-center">
+                        <app-profile-avatar
+                            sizeClasses="w-[76px] h-[76px] p-0"
+                            imageSrc="assets/images/assessment/avatars/davatar-man-3.svg">
+                        </app-profile-avatar>
+                        <p class="text-base	text-orange-800 font-['Handlee'] mt-1">Abdul-Raheem</p>
+                    </div>
+                    </div>
+                    <div class="mt-9 flex justify-center">
+                    <button mat-flat-button class="bg-orange-800 text-white py-5 px-[75px] text-xl font-['Montserrat'] font-semibold rounded-[14px]">
+                        Meet Your Teachers
+                    </button>
+                    </div>
+
+                    <div LottiePlayer [fileName]="'assessment/popper-right'"
+                        class="w-[200px] h-[233px] mx-auto absolute top-[-36px] right-[-67px] md:right-[50px]"></div>
+                    <div LottiePlayer [fileName]="'assessment/popper-right'"
+                        class="w-[200px] h-[233px] mx-auto absolute top-[-36px] left-[-67px] -scale-x-100 md:left-[50px]"></div>
+                </div>
+                <app-slider-controller [control]="'previous'"></app-slider-controller>
+                <app-slider-controller [disabled]="isLoading" [control]="'next'"></app-slider-controller>
+            </div>
+        </mat-step>
+      </ng-container>
+    </mat-stepper>
+  </form>
+</div>
